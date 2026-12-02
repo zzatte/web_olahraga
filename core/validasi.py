@@ -67,6 +67,18 @@ def validasi_kota(kota):
     return harus_salah_satu(kota, konstanta.KOTA, "Kota")
 
 
+def validasi_link(link, nama_field="Link"):
+    """Link boleh kosong; jika diisi harus diawali http:// atau https://.
+
+    Penting untuk keamanan: link seperti "javascript:..." bisa
+    menjalankan kode berbahaya saat diklik.
+    """
+    link = (link or "").strip()
+    if link and not link.lower().startswith(("http://", "https://")):
+        raise ValueError(f"{nama_field} harus diawali http:// atau https://")
+    return link
+
+
 def angka_bulat(nilai, nama_field, minimal=None, maksimal=None):
     """Mengubah input menjadi int dan mengecek batasnya.
 

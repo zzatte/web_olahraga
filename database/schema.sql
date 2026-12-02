@@ -1,6 +1,8 @@
 -- ============================================================
 -- schema.sql — Struktur tabel database SportLink (SQLite)
 -- Tanggal disimpan sebagai TEXT berformat 'YYYY-MM-DD'.
+-- Jika menambah kolom baru, daftarkan juga di KOLOM_TAMBAHAN
+-- (database/koneksi.py) supaya database lama ikut diperbarui.
 -- ============================================================
 
 CREATE TABLE IF NOT EXISTS users (
@@ -8,8 +10,9 @@ CREATE TABLE IF NOT EXISTS users (
     username      TEXT    NOT NULL UNIQUE,
     email         TEXT    NOT NULL UNIQUE,
     nama          TEXT    NOT NULL,
-    password_hash TEXT    NOT NULL,
+    password_hash TEXT    NOT NULL DEFAULT '',    -- kosong untuk akun Google
     role          TEXT    NOT NULL DEFAULT 'atlet',   -- atlet / penyelenggara / admin
+    google_id     TEXT,                               -- diisi jika login dengan Google
     dibuat        TEXT    NOT NULL DEFAULT (date('now'))
 );
 
@@ -96,7 +99,10 @@ CREATE TABLE IF NOT EXISTS turnamen (
     biaya            INTEGER NOT NULL DEFAULT 0,
     total_hadiah     INTEGER NOT NULL DEFAULT 0,
     link_daftar      TEXT    DEFAULT '',
-    deskripsi        TEXT    DEFAULT ''
+    deskripsi        TEXT    DEFAULT '',
+    -- Lomba dari atlet biasa harus disetujui admin dulu sebelum tampil
+    status_persetujuan TEXT  NOT NULL DEFAULT 'disetujui',  -- menunggu / disetujui / ditolak
+    catatan_admin      TEXT  DEFAULT ''
 );
 
 CREATE TABLE IF NOT EXISTS review (

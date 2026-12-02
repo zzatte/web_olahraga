@@ -10,7 +10,7 @@ Konsep DDP 1:
 
 import sqlite3
 
-from core import auth, validasi
+from core import auth, konstanta, validasi
 from core.models import Atlet, Pengguna, Prestasi
 
 # Query dasar: gabungkan users dengan profil_atlet (LEFT JOIN, karena
@@ -95,6 +95,79 @@ def ambil_pengguna_by_username(kon, username):
     return _baris_ke_pengguna(kon, baris)
 
 
+def ambil_pengguna_by_email(kon, email):
+    baris = kon.execute(_SELECT_PENGGUNA + " WHERE u.email = ?", (email.lower(),)).fetchone()
+    return _baris_ke_pengguna(kon, baris)
+
+
+def ambil_pengguna_by_google(kon, google_id):
+    baris = kon.execute(_SELECT_PENGGUNA + " WHERE u.google_id = ?", (google_id,)).fetchone()
+    return _baris_ke_pengguna(kon, baris)
+
+
+def username_sudah_dipakai(kon, username):
+    """True jika username sudah ada di database."""
+    baris = kon.execute("SELECT 1 FROM users WHERE username = ?", (username,)).fetchone()
+    return baris is not None
+
+
+def semua_pengguna(kon):
+    baris_list = kon.execute(_SELECT_PENGGUNA + " ORDER BY u.id").fetchall()
+    return [_baris_ke_pengguna(kon, b) for b in baris_list]
+
+
+# ===============================================================
+# Akun Google
+# ===============================================================
+
+def daftar_akun_google(kon, username, nama, email, google_id):
+    """Membuat akun dari login Google. Tidak ada password (kolom
+    password_hash dikosongkan), tetapi user tetap memilih username."""
+    errors = auth.validasi_username(username)
+    if not nama.strip():
+        errors.append("Nama wajib diisi.")
+    if errors:
+        raise ValueError(" ".join(errors))
+
+    try:
+        cur = kon.execute(
+            "INSERT INTO users (username, email, nama, password_hash, role, google_id) "
+            "VALUES (?, ?, ?, '', 'atlet', ?)",
+            (username, email.lower(), nama.strip(), google_id),
+        )
+        kon.commit()
+    except sqlite3.IntegrityError:
+        raise ValueError("Username atau email sudah terdaftar.")
+    return cur.lastrowid
+
+
+def tautkan_google(kon, user_id, google_id):
+    """Menghubungkan akun lama (daftar dengan username) ke akun Google
+    yang emailnya sama, supaya selanjutnya bisa login dengan Google."""
+    kon.execute("UPDATE users SET google_id = ? WHERE id = ?", (google_id, user_id))
+    kon.commit()
+
+
+# ===============================================================
+# Ubah data akun
+# ===============================================================
+
+def ubah_nama(kon, user_id, nama):
+    nama = validasi.wajib_diisi(nama, "Nama")
+    validasi.panjang_teks(nama, "Nama", maksimal=60)
+    kon.execute("UPDATE users SET nama = ? WHERE id = ?", (nama, user_id))
+    kon.commit()
+
+
+def ubah_role(kon, user_id, role_baru):
+    """Dipakai admin, misalnya menjadikan atlet sebagai penyelenggara."""
+    validasi.harus_salah_satu(role_baru, konstanta.ROLE, "Role")
+    cur = kon.execute("UPDATE users SET role = ? WHERE id = ?", (role_baru, user_id))
+    if cur.rowcount == 0:                  # rowcount = jumlah baris yang berubah
+        raise ValueError("Pengguna tidak ditemukan.")
+    kon.commit()
+
+
 # ===============================================================
 # Profil atlet
 # ===============================================================
@@ -159,6 +232,19 @@ def prestasi_menunggu(kon):
         "SELECT * FROM prestasi WHERE status = 'menunggu' ORDER BY id"
     ).fetchall()
     return [_baris_ke_prestasi(b) for b in baris_list]
+
+
+def hapus_prestasi(kon, prestasi_id, pemilik_id):
+    """Hanya pemilik yang boleh menghapus, dan prestasi yang sudah
+    terverifikasi tidak bisa dihapus (supaya badge tidak disalahgunakan)."""
+    p = ambil_prestasi(kon, prestasi_id)
+    if p is None or p.atlet_id != pemilik_id:
+        raise ValueError("Prestasi tidak ditemukan.")
+    if p.status == "terverifikasi":
+        raise ValueError("Prestasi yang sudah terverifikasi tidak bisa dihapus.")
+    kon.execute("DELETE FROM prestasi WHERE id = ?", (prestasi_id,))
+    kon.commit()
+    return p
 
 
 def simpan_prestasi(kon, prestasi):

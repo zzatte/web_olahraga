@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{#
+  Variabel dari route auth.daftar_google:
+  - email    : str, email dari Google (tidak bisa diubah)
+  - nama     : str, nama dari Google (boleh diubah)
+  - username : str, usulan username otomatis (boleh diubah)
+
+  Nama input yang dibaca route: nama, username
+#}
+
+{% block judul %}Pilih username — {{ nama_aplikasi }}{% endblock %}
+
+{% block isi %}
+<div class="max-w-sm mx-auto bg-white border rounded p-6">
+  <h1 class="text-xl font-bold mb-1">Satu langkah lagi</h1>
+  <p class="text-sm text-slate-500 mb-4">
+    Kamu masuk sebagai <strong>{{ email }}</strong>. Pilih username untuk profilmu.
+  </p>
+
+  <form method="post" class="space-y-3">
+    {{ csrf_input() }}
+    <label class="block">
+      <span class="text-sm">Nama</span>
+      <input name="nama" value="{{ nama }}" required
+             class="mt-1 w-full border rounded px-3 py-2">
+    </label>
+    <label class="block">
+      <span class="text-sm">Username</span>
+      <input name="username" value="{{ username }}" required
+             minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+"
+             class="mt-1 w-full border rounded px-3 py-2">
+      <span class="text-xs text-slate-400">Profilmu nanti ada di /atlet/username</span>
+    </label>
+    <button type="submit" class="w-full bg-slate-800 text-white rounded py-2">Buat akun</button>
+  </form>
+</div>
+{% endblock %}

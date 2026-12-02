@@ -124,7 +124,9 @@ def keluarkan_anggota(kon, tim_id, user_id):
 # ===============================================================
 
 def tambah_jadwal(kon, tim_id, hari, jam_mulai, jam_selesai, lokasi):
-    j = JadwalLatihan(hari, jam_mulai, jam_selesai, lokasi)   # validasi
+    if not (jam_mulai and jam_selesai and str(lokasi).strip()):
+        raise ValueError("Jam mulai, jam selesai, dan lokasi wajib diisi.")
+    j = JadwalLatihan(hari, jam_mulai, jam_selesai, lokasi.strip())   # validasi
     kon.execute(
         "INSERT INTO jadwal_latihan (tim_id, hari, jam_mulai, jam_selesai, lokasi) "
         "VALUES (?, ?, ?, ?, ?)",
@@ -135,7 +137,11 @@ def tambah_jadwal(kon, tim_id, hari, jam_mulai, jam_selesai, lokasi):
 
 def tambah_pertandingan(kon, tim_id, lawan, tanggal, skor_tim, skor_lawan,
                         kompetisi=""):
-    p = Pertandingan(lawan, tanggal, skor_tim, skor_lawan, kompetisi)  # validasi
+    if tanggal > date.today():
+        raise ValueError("Riwayat pertandingan tidak boleh bertanggal di masa depan.")
+    if not str(lawan).strip():
+        raise ValueError("Nama lawan wajib diisi.")
+    p = Pertandingan(lawan.strip(), tanggal, skor_tim, skor_lawan, kompetisi)  # validasi
     kon.execute(
         "INSERT INTO pertandingan (tim_id, lawan, tanggal, skor_tim, skor_lawan, kompetisi) "
         "VALUES (?, ?, ?, ?, ?, ?)",
@@ -186,6 +192,11 @@ def semua_lowongan(kon, hanya_dibuka=False):
         hasil.append(Lowongan(b["id"], cache_tim[tim_id], b["posisi"], b["level_min"],
                               b["jumlah"], b["deskripsi"] or "", b["status"]))
     return hasil
+
+
+def lowongan_tim(kon, tim_id, hanya_dibuka=True):
+    """Lowongan milik satu tim (untuk halaman tim)."""
+    return [low for low in semua_lowongan(kon, hanya_dibuka) if low.tim.id == tim_id]
 
 
 def tutup_lowongan(kon, lowongan_id, pengubah_id):
