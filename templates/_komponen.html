@@ -73,3 +73,51 @@
     <span class="text-slate-500 text-sm">Belum ada ulasan</span>
   {% endif %}
 {% endmacro %}
+
+{#
+  Tombol pertemanan. Tampilannya berubah sesuai status hubungan:
+    "tidak_ada" -> Tambah teman      "terkirim" -> Menunggu (bisa dibatalkan)
+    "masuk"     -> Terima / Tolak    "teman"    -> ✓ Teman (bisa dihapus)
+  kembali = alamat halaman setelah tombol diklik
+#}
+{% macro tombol_teman(orang, status, kembali) %}
+  {% set kelas = "text-sm border rounded px-3 py-1" %}
+  {% if status == "tidak_ada" %}
+    <form method="post" action="{{ url_for('teman.tambah', username=orang.username) }}">
+      {{ csrf_input() }}<input type="hidden" name="kembali" value="{{ kembali }}">
+      <button class="{{ kelas }} bg-slate-800 text-white">+ Tambah teman</button>
+    </form>
+  {% elif status == "terkirim" %}
+    <form method="post" action="{{ url_for('teman.ubah', username=orang.username, aksi='batal') }}">
+      {{ csrf_input() }}<input type="hidden" name="kembali" value="{{ kembali }}">
+      <button class="{{ kelas }}" title="Klik untuk membatalkan">Menunggu · Batalkan</button>
+    </form>
+  {% elif status == "masuk" %}
+    <div class="flex gap-2">
+      {% for aksi, label in [("terima", "Terima"), ("tolak", "Tolak")] %}
+        <form method="post" action="{{ url_for('teman.ubah', username=orang.username, aksi=aksi) }}">
+          {{ csrf_input() }}<input type="hidden" name="kembali" value="{{ kembali }}">
+          <button class="{{ kelas }} {% if aksi == 'terima' %}bg-slate-800 text-white{% endif %}">{{ label }}</button>
+        </form>
+      {% endfor %}
+    </div>
+  {% elif status == "teman" %}
+    <form method="post" action="{{ url_for('teman.ubah', username=orang.username, aksi='hapus') }}"
+          onsubmit='return confirm({{ ("Hapus " ~ orang.nama ~ " dari daftar teman?") | tojson }})'>
+      {{ csrf_input() }}<input type="hidden" name="kembali" value="{{ kembali }}">
+      <button class="{{ kelas }}" title="Klik untuk menghapus pertemanan">✓ Teman</button>
+    </form>
+  {% endif %}
+{% endmacro %}
+
+{# Baris satu orang: nama, info olahraga, dan isi tambahan (tombol, alasan) #}
+{% macro baris_orang(orang, keterangan="") %}
+  <div class="min-w-0">
+    <a href="{{ url_for('profil.publik', username=orang.username) }}" class="font-medium underline">{{ orang.nama }}</a>
+    {% if orang.punya_profil() and orang.terverifikasi %}<span class="text-emerald-700 text-sm">✔</span>{% endif %}
+    <div class="text-sm text-slate-500 truncate">
+      @{{ orang.username }}{% if orang.punya_profil() %} · {{ orang.posisi }} {{ orang.olahraga }} · {{ orang.kota }}{% endif %}
+    </div>
+    {% if keterangan %}<div class="text-xs text-emerald-700">{{ keterangan }}</div>{% endif %}
+  </div>
+{% endmacro %}

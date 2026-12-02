@@ -8,6 +8,9 @@ Halaman:
     /profil/prestasi        (POST)   tambah prestasi
     /profil/prestasi/<id>/hapus (POST) hapus prestasi
 
+Profil publik juga menampilkan tombol pertemanan dan daftar teman
+(hanya untuk user yang sudah login).
+
 Keputusan tim: profil boleh kosong. Atlet tanpa profil tetap bisa
 memakai web, hanya saja rekomendasi tim belum bisa dihitung.
 
@@ -21,8 +24,8 @@ from datetime import date
 
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
 
-from core import konstanta, validasi
-from database import query_pengguna, query_tim, query_turnamen
+from core import konstanta, pertemanan, validasi
+from database import query_pengguna, query_teman, query_tim, query_turnamen
 from routes.bantuan import ambil_db, login_required
 
 bp = Blueprint("profil", __name__)
@@ -80,10 +83,21 @@ def publik(username):
     # True jika yang membuka halaman adalah pemilik profil ini
     milik_sendiri = g.user is not None and g.user.id == atlet.id
 
+    # Pertemanan: hanya untuk user yang sudah login (keputusan tim)
+    teman = {"daftar": [], "status": None, "bersama": []}
+    if g.user is not None:
+        relasi = query_teman.semua_relasi(kon)
+        teman["daftar"] = query_teman.daftar_teman(kon, atlet.id)
+        teman["status"] = pertemanan.status_hubungan(g.user.id, atlet.id, relasi)
+        id_bersama = pertemanan.teman_bersama(g.user.id, atlet.id, relasi)
+        # Teman bersama ditandai supaya bisa ditampilkan berbeda
+        teman["bersama"] = [p for p in teman["daftar"] if p.id in id_bersama]
+
     return render_template(
         "profil/publik.html",
         atlet=atlet,
         milik_sendiri=milik_sendiri,
+        teman=teman,
         daftar_tim=query_tim.tim_milik_atlet(kon, atlet.id) if atlet.punya_profil() else [],
         # Lomba kiriman (termasuk yang menunggu persetujuan) hanya
         # ditampilkan ke pemiliknya sendiri

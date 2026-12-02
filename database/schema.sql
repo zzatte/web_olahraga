@@ -115,3 +115,15 @@ CREATE TABLE IF NOT EXISTS review (
     dibuat        TEXT    NOT NULL DEFAULT (date('now')),
     UNIQUE (penulis_id, target_jenis, target_id)   -- 1 ulasan per target
 );
+
+-- Pertemanan dua arah: A mengirim permintaan ke B (menunggu),
+-- lalu B menerima (diterima). Ditolak / dihapus = barisnya dihapus.
+CREATE TABLE IF NOT EXISTS pertemanan (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    pengirim_id  INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    penerima_id  INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    status       TEXT    NOT NULL DEFAULT 'menunggu',   -- menunggu / diterima
+    dibuat       TEXT    NOT NULL DEFAULT (date('now')),
+    UNIQUE (pengirim_id, penerima_id),
+    CHECK (pengirim_id != penerima_id)
+);

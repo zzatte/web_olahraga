@@ -354,6 +354,40 @@ class Turnamen:
 
 
 # ===============================================================
+# PERTEMANAN
+# ===============================================================
+
+class Pertemanan:
+    """Satu hubungan antara dua pengguna.
+
+    status "menunggu" : pengirim sudah meminta, penerima belum menjawab
+    status "diterima" : keduanya sudah berteman
+    """
+
+    STATUS = ["menunggu", "diterima"]
+
+    def __init__(self, id, pengirim_id, penerima_id, status="menunggu", dibuat=None):
+        if pengirim_id == penerima_id:
+            raise ValueError("Tidak bisa berteman dengan diri sendiri.")
+        self.id = id
+        self.pengirim_id = pengirim_id
+        self.penerima_id = penerima_id
+        self.status = validasi.harus_salah_satu(status, self.STATUS, "Status pertemanan")
+        self.dibuat = dibuat or date.today()
+
+    def melibatkan(self, user_id):
+        """True jika user_id adalah pengirim atau penerima."""
+        return user_id in (self.pengirim_id, self.penerima_id)
+
+    def lawan_dari(self, user_id):
+        """Id orang di sisi lain hubungan ini."""
+        return self.penerima_id if user_id == self.pengirim_id else self.pengirim_id
+
+    def __repr__(self):
+        return f"<Pertemanan {self.pengirim_id}->{self.penerima_id} ({self.status})>"
+
+
+# ===============================================================
 # REVIEW / RATING
 # ===============================================================
 

@@ -132,6 +132,41 @@ def test_migrasi_database_lama():
     assert kon.execute("SELECT username FROM users").fetchone()[0] == "lama"   # data tetap
 
 
+def test_alur_pertemanan():
+    from database import query_teman
+    kon, id_user = db_contoh()
+    budi, ayu, kevin = id_user["budi"], id_user["ayu"], id_user["kevin"]
+
+    assert query_teman.tambah_teman(kon, budi, ayu) == "kirim"
+    assert query_teman.status_dengan(kon, budi, ayu) == "terkirim"
+    assert query_teman.jumlah_permintaan_masuk(kon, ayu) == 1
+    query_teman.terima(kon, ayu, budi)
+    assert [p.username for p in query_teman.daftar_teman(kon, budi)] == ["ayu", "dimas"]
+
+    # Saling meminta -> otomatis berteman
+    query_teman.tambah_teman(kon, kevin, budi)
+    assert query_teman.tambah_teman(kon, budi, kevin) == "terima"
+    assert query_teman.status_dengan(kon, kevin, budi) == "teman"
+
+    query_teman.hapus_teman(kon, budi, kevin)
+    assert query_teman.status_dengan(kon, budi, kevin) == "tidak_ada"
+    try:
+        query_teman.terima(kon, budi, kevin)       # tidak ada permintaan
+        assert False
+    except ValueError:
+        pass
+
+
+def test_data_contoh_pertemanan():
+    from database import query_teman
+    kon, id_user = db_contoh()
+    raka = id_user["raka"]
+    assert [p.username for p in query_teman.permintaan_masuk(kon, raka)] == ["kevin"]
+    budi = query_pengguna.ambil_pengguna(kon, id_user["budi"])
+    saran = query_teman.saran_untuk(kon, budi)
+    assert saran[0][0].username == "raka" and "1 teman bersama" in saran[0][2]
+
+
 if __name__ == "__main__":
     print("Menjalankan tes database/ ...\n")
     raise SystemExit(1 if jalankan_semua(globals()) else 0)
