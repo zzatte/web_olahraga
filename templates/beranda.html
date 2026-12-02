@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from "_komponen.html" import kartu_lomba %}
+
+{#
+  Variabel dari route beranda() di app.py:
+  - statistik   : dict {"atlet": int, "tim": int, "lowongan": int, "lomba": int}
+  - lomba_aktif : list objek Turnamen (maks. 3) yang pendaftarannya masih dibuka
+#}
+
+{% block isi %}
+<section class="mb-8">
+  <h1 class="text-2xl font-bold">{{ nama_aplikasi }}</h1>
+  <p class="text-slate-500">{{ tagline }}</p>
+  <div class="flex flex-wrap gap-2 mt-4 text-sm">
+    <a href="{{ url_for('tim.cari') }}" class="bg-slate-800 text-white rounded px-4 py-2">Cari tim</a>
+    <a href="{{ url_for('lowongan.daftar') }}" class="border rounded px-4 py-2">Lihat lowongan</a>
+    <a href="{{ url_for('lomba.daftar') }}" class="border rounded px-4 py-2">Info lomba</a>
+    {% if user_aktif %}
+      <a href="{{ url_for('lowongan.rekomendasi_untukku') }}" class="border rounded px-4 py-2">Tim yang cocok untukku</a>
+    {% endif %}
+  </div>
+</section>
+
+<section class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
+  {% for label, kunci in [("Atlet", "atlet"), ("Tim", "tim"), ("Lowongan dibuka", "lowongan"), ("Lomba", "lomba")] %}
+    <div class="bg-white border rounded p-4">
+      <div class="text-2xl font-bold">{{ statistik[kunci] }}</div>
+      <div class="text-sm text-slate-500">{{ label }}</div>
+    </div>
+  {% endfor %}
+</section>
+
+<section>
+  <div class="flex justify-between items-baseline mb-3">
+    <h2 class="text-lg font-semibold">Lomba yang masih dibuka</h2>
+    <a href="{{ url_for('lomba.daftar') }}" class="text-sm underline">Semua lomba</a>
+  </div>
+
+  {% if lomba_aktif %}
+    <div class="grid sm:grid-cols-3 gap-3">
+      {% for lomba in lomba_aktif %}{{ kartu_lomba(lomba) }}{% endfor %}
+    </div>
+  {% else %}
+    <p class="text-slate-500 text-sm">
+      Belum ada lomba yang dibuka. Untuk data contoh, jalankan <code>python -m database.seed</code>.
+    </p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{#
+  Variabel dari route auth.masuk:
+  - username     : str, isi ulang kolom username jika login gagal
+  - google_aktif : bool, tampilkan tombol Google atau tidak
+  - next         : str, halaman tujuan setelah login (boleh kosong)
+
+  Nama input yang dibaca route: username, password, ingat (value "1")
+#}
+
+{% block judul %}Masuk — {{ nama_aplikasi }}{% endblock %}
+
+{% block isi %}
+<div class="max-w-sm mx-auto bg-white border rounded p-6">
+  <h1 class="text-xl font-bold mb-4">Masuk</h1>
+
+  <form method="post" action="{{ url_for('auth.masuk', next=next) if next else url_for('auth.masuk') }}" class="space-y-3">
+    {{ csrf_input() }}
+    <label class="block">
+      <span class="text-sm">Username</span>
+      <input name="username" value="{{ username }}" required autofocus
+             class="mt-1 w-full border rounded px-3 py-2">
+    </label>
+    <label class="block">
+      <span class="text-sm">Password</span>
+      <input name="password" type="password" required
+             class="mt-1 w-full border rounded px-3 py-2">
+    </label>
+    <label class="flex items-center gap-2 text-sm">
+      <input type="checkbox" name="ingat" value="1" id="ingat">
+      Ingat saya (30 hari)
+    </label>
+    <button type="submit" class="w-full bg-slate-800 text-white rounded py-2">Masuk</button>
+  </form>
+
+  {% if google_aktif %}
+    <div class="text-center text-xs text-slate-400 my-4">atau</div>
+    <a id="tombol-google" class="block text-center border rounded py-2"
+       href="{{ url_for('auth.masuk_google', next=next) if next else url_for('auth.masuk_google') }}">
+      Masuk dengan Google
+    </a>
+    <script>
+      // Jika "Ingat saya" dicentang, tambahkan ingat=1 ke link Google
+      document.getElementById("tombol-google").addEventListener("click", function (e) {
+        if (document.getElementById("ingat").checked) {
+          const url = new URL(this.href);
+          url.searchParams.set("ingat", "1");
+          this.href = url.toString();
+        }
+      });
+    </script>
+  {% endif %}
+
+  <p class="text-sm text-center mt-4">
+    Belum punya akun? <a href="{{ url_for('auth.daftar') }}" class="underline">Daftar</a>
+  </p>
+</div>
+{% endblock %}

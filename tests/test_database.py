@@ -76,15 +76,60 @@ def test_turnamen_dan_review():
     assert status["Depok Futsal Cup"] == "Segera ditutup"
     assert status["Bogor Volleyball Open"] == "Selesai"
 
-    # Atlet biasa tidak boleh menambah lomba
+    # Lomba kiriman atlet (dari seed) belum tampil di daftar publik
+    assert "3x3 Streetball Jakbar" not in status
+    menunggu = query_turnamen.turnamen_menunggu(kon)
+    assert [t.nama for t in menunggu] == ["3x3 Streetball Jakbar"]
+
+    # Atlet biasa tidak bisa menyetujui; admin bisa
+    budi = query_pengguna.ambil_pengguna(kon, id_user["budi"])
+    admin = query_pengguna.ambil_pengguna(kon, id_user["admin"])
     try:
-        query_turnamen.tambah_turnamen(kon, {"nama": "X"}, id_user["budi"])
+        query_turnamen.putuskan_turnamen(kon, menunggu[0].id, budi, True)
         assert False
     except ValueError:
         pass
+    query_turnamen.putuskan_turnamen(kon, menunggu[0].id, admin, True)
+    assert len(query_turnamen.semua_turnamen(kon)) == 6
 
     ringkas = query_review.ringkasan_untuk(kon, "penyelenggara", id_user["eo_garuda"])
     assert ringkas["label"] == "Terpercaya"
+
+
+def test_lomba_dari_atlet_menunggu():
+    kon, id_user = db_contoh()
+    data = {"nama": "Fun Match", "olahraga": "Futsal", "buka_daftar": "2026-01-01",
+            "tutup_daftar": "2099-01-10", "tanggal_mulai": "2099-01-20",
+            "tanggal_selesai": "2099-01-20", "lokasi": "GOR", "biaya": "0",
+            "total_hadiah": "0"}
+    _id, status = query_turnamen.tambah_turnamen(kon, data, id_user["budi"])
+    assert status == "menunggu"
+    _id, status = query_turnamen.tambah_turnamen(kon, data, id_user["eo_garuda"])
+    assert status == "disetujui"
+
+
+def test_akun_google_dan_role():
+    kon, id_user = db_contoh()
+    uid = query_pengguna.daftar_akun_google(kon, "gamer_01", "Gamer", "Gamer@Gmail.com", "g-123")
+    pengguna = query_pengguna.ambil_pengguna_by_google(kon, "g-123")
+    assert pengguna.id == uid and pengguna.role == "atlet"
+    assert query_pengguna.login(kon, "gamer_01", "") is None      # tidak punya password
+    assert query_pengguna.ambil_pengguna_by_email(kon, "gamer@gmail.com").id == uid
+
+    query_pengguna.ubah_role(kon, id_user["budi"], "penyelenggara")
+    assert query_pengguna.ambil_pengguna(kon, id_user["budi"]).lomba_langsung_disetujui()
+
+
+def test_migrasi_database_lama():
+    """Database versi lama (tanpa kolom baru) otomatis diperbarui."""
+    kon = koneksi.buka_koneksi(":memory:")
+    kon.execute("CREATE TABLE users (id INTEGER PRIMARY KEY, username TEXT, email TEXT,"
+                " nama TEXT, password_hash TEXT, role TEXT, dibuat TEXT)")
+    kon.execute("INSERT INTO users VALUES (1, 'lama', 'l@x.id', 'Lama', 'x', 'atlet', '2026-01-01')")
+    koneksi.inisialisasi(kon)
+    assert "google_id" in koneksi.daftar_kolom(kon, "users")
+    assert "status_persetujuan" in koneksi.daftar_kolom(kon, "turnamen")
+    assert kon.execute("SELECT username FROM users").fetchone()[0] == "lama"   # data tetap
 
 
 if __name__ == "__main__":

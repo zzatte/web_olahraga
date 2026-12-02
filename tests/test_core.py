@@ -17,7 +17,8 @@ import os
 import tempfile
 from datetime import date
 
-from core import auth, format, pencarian, rating, rekomendasi, turnamen, verifikasi
+from core import (auth, format, google_oauth, pencarian, rating, rekomendasi,
+                  turnamen, verifikasi)
 from core.models import (Atlet, JadwalLatihan, Lowongan, Pengguna, Pertandingan,
                          Prestasi, Review, Tim, Turnamen)
 
@@ -284,6 +285,53 @@ def test_format():
     assert format.tanggal(date(2026, 12, 20), dengan_hari=True) == "Minggu, 20 Des 2026"
     assert format.rentang_tanggal(date(2026, 12, 20), date(2026, 12, 22)) == "20-22 Des 2026"
     assert format.bintang(4.3) == "★★★★☆"
+
+
+# ---------------------------------------------------------------
+# Role, profil, username Google
+# ---------------------------------------------------------------
+
+def test_role_dan_profil():
+    biasa = Pengguna(1, "a", "a@x.id", "A", "atlet")
+    eo = Pengguna(2, "b", "b@x.id", "B", "penyelenggara")
+    assert not biasa.lomba_langsung_disetujui()
+    assert eo.lomba_langsung_disetujui()
+    assert not biasa.punya_profil()          # Pengguna biasa
+    assert atlet(3).punya_profil()           # Atlet (override)
+
+
+def test_usulkan_username():
+    terpakai = {"budisantoso", "budisantoso2"}
+    usul = auth.usulkan_username("Budi.Santoso@gmail.com", lambda u: u in terpakai)
+    assert usul == "budisantoso3"
+    assert auth.usulkan_username("ab@gmail.com", lambda u: False) == "abatlet"
+    assert auth.validasi_username(auth.usulkan_username("x" * 40 + "@a.id", lambda u: False)) == []
+
+
+def test_url_login_google():
+    url = google_oauth.buat_url_login("ID123", "http://127.0.0.1:5000/masuk/google/kembali", "abc")
+    assert url.startswith("https://accounts.google.com/")
+    assert "client_id=ID123" in url and "state=abc" in url
+    assert "redirect_uri=http%3A%2F%2F127.0.0.1%3A5000%2Fmasuk%2Fgoogle%2Fkembali" in url
+
+
+def test_filter_turnamen():
+    dibuka = lomba(1, 20, 25, 26)
+    belum = lomba(11, 20, 25, 26)
+    selesai = lomba(1, 3, 5, 6)
+    semua = [belum, selesai, dibuka]
+    assert pencarian.filter_turnamen(semua, hari_ini=HARI_INI) == [dibuka, belum]
+    assert pencarian.filter_turnamen(semua, tampilkan="daftar", hari_ini=HARI_INI) == [dibuka]
+    assert pencarian.filter_turnamen(semua, tampilkan="selesai", hari_ini=HARI_INI) == [selesai]
+    assert pencarian.filter_turnamen(semua, kategori="E-Sport", hari_ini=HARI_INI) == []
+
+
+def test_validasi_link():
+    from core import validasi
+    assert validasi.validasi_link("") == ""
+    assert validasi.validasi_link(" https://forms.gle/x ") == "https://forms.gle/x"
+    assert harus_error(validasi.validasi_link, "javascript:alert(1)")
+    assert harus_error(validasi.validasi_link, "forms.gle/x")
 
 
 # ---------------------------------------------------------------

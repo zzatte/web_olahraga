@@ -9,6 +9,7 @@ Tanggal lomba dihitung relatif dari hari ini (timedelta), jadi setiap
 kali demo, statusnya tetap bervariasi (Dibuka, Segera ditutup, dst).
 
 Semua akun contoh memakai password: sportlink123
+Akun admin: username "admin". Penyelenggara: "eo_garuda", "eo_nusantara".
 
 Konsep DDP 1:
 - List berisi tuple/dictionary sebagai data
@@ -137,7 +138,20 @@ def isi_data(kon):
         # Lomba yang sudah lewat tetap boleh dimasukkan sebagai data contoh:
         # validasi dijalankan seolah-olah dibuat sebelum pendaftaran ditutup
         hari_validasi = min(hari_ini, h(tutup))
-        id_lomba.append(query_turnamen.tambah_turnamen(kon, data, id_user[eo], hari_validasi))
+        lomba_id, _status = query_turnamen.tambah_turnamen(
+            kon, data, id_user[eo], hari_validasi)
+        id_lomba.append(lomba_id)
+
+    # Lomba kiriman ATLET biasa -> status "menunggu" persetujuan admin
+    query_turnamen.tambah_turnamen(kon, {
+        "nama": "3x3 Streetball Jakbar", "olahraga": "Basket",
+        "buka_daftar": h(0), "tutup_daftar": h(12),
+        "tanggal_mulai": h(18), "tanggal_selesai": h(18),
+        "online": False, "lokasi": "Lapangan Taman Cattleya",
+        "biaya": 50_000, "total_hadiah": 2_000_000,
+        "link_daftar": "https://forms.gle/contoh",
+        "deskripsi": "Turnamen basket 3x3 antar komunitas.",
+    }, id_user["kevin"])
 
     # ---------- 6. Review ----------
     ulasan = [

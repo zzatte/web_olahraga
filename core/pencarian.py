@@ -13,7 +13,7 @@ Konsep DDP 1:
 - sorted() dengan key=lambda
 """
 
-from core import konstanta
+from core import konstanta, turnamen
 
 
 def _cocok(nilai_data, nilai_filter):
@@ -90,6 +90,34 @@ def filter_lowongan(daftar_lowongan, olahraga=None, kota=None, level=None,
         if level and konstanta.indeks_level(low.level_min) > konstanta.indeks_level(level):
             continue
         hasil.append(low)
+    return hasil
+
+
+def filter_turnamen(daftar_turnamen, olahraga=None, kategori=None, tampilkan="",
+                    hari_ini=None):
+    """Menyaring lomba.
+
+    tampilkan:
+        ""        -> semua lomba yang belum selesai (default)
+        "daftar"  -> hanya yang pendaftarannya sedang dibuka
+        "selesai" -> hanya yang sudah selesai
+    Hasil diurutkan: lomba yang bisa didaftar di atas, lalu tanggal terdekat.
+    """
+    hasil = []
+    for t in daftar_turnamen:
+        if not _cocok(t.olahraga, olahraga) or not _cocok(t.kategori, kategori):
+            continue
+        status = turnamen.status_pendaftaran(t, hari_ini)
+        if tampilkan == "daftar" and not turnamen.bisa_daftar(t, hari_ini):
+            continue
+        if tampilkan == "selesai" and status != "Selesai":
+            continue
+        if tampilkan == "" and status == "Selesai":
+            continue
+        hasil.append(t)
+
+    # Tuple sebagai kunci: (False sebelum True) -> yang bisa daftar duluan
+    hasil.sort(key=lambda t: (not turnamen.bisa_daftar(t, hari_ini), t.tanggal_mulai))
     return hasil
 
 

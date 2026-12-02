@@ -108,6 +108,32 @@ def validasi_email(email):
     return errors
 
 
+def usulkan_username(email, sudah_dipakai):
+    """Membuat saran username dari email, dipakai saat daftar lewat Google.
+
+    Contoh: "Budi.Santoso99@gmail.com" -> "budisantoso99"
+            jika sudah dipakai          -> "budisantoso992", "budisantoso993", ...
+
+    sudah_dipakai : FUNGSI yang menerima username dan mengembalikan
+                    True/False. Fungsi dikirim sebagai argumen supaya
+                    kode ini tidak perlu tahu soal database.
+    """
+    depan = email.split("@")[0].lower()
+    # Ambil hanya huruf, angka, dan underscore
+    dasar = "".join(c for c in depan if c.isalnum() or c == "_")
+    dasar = dasar[:16]                       # sisakan ruang untuk angka
+    if len(dasar) < 3:
+        dasar = (dasar + "atlet")[:16]
+
+    usulan = dasar
+    nomor = 2
+    # Perulangan while: coba terus sampai menemukan yang belum dipakai
+    while sudah_dipakai(usulan):
+        usulan = f"{dasar}{nomor}"
+        nomor += 1
+    return usulan
+
+
 def validasi_registrasi(username, email, password, konfirmasi):
     """Menggabungkan semua validasi registrasi sekaligus."""
     errors = []

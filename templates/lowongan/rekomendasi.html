@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_komponen.html" import kartu_lowongan %}
+
+{#
+  Variabel dari route lowongan.rekomendasi_untukku:
+  - hasil        : list tuple (lowongan, skor, alasan), urut skor tertinggi
+  - punya_profil : bool
+#}
+
+{% block judul %}Rekomendasi — {{ nama_aplikasi }}{% endblock %}
+
+{% block isi %}
+<h1 class="text-xl font-bold mb-1">Tim yang cocok untukmu</h1>
+
+{% if not punya_profil %}
+  <div class="bg-white border rounded p-6 mt-4">
+    <p class="font-medium">Belum ada rekomendasi.</p>
+    <p class="text-sm text-slate-500 mt-1">Rekomendasi dihitung dari olahraga, posisi, level, dan kotamu.</p>
+    <a href="{{ url_for('profil.edit') }}" class="inline-block mt-3 border rounded px-3 py-1 text-sm">Lengkapi profil</a>
+  </div>
+{% else %}
+  <p class="text-sm text-slate-500 mb-4">
+    Berdasarkan profilmu: {{ user_aktif.posisi }} · {{ user_aktif.olahraga }} · {{ user_aktif.level }} · {{ user_aktif.kota }}
+  </p>
+  {% if hasil %}
+    <div class="grid sm:grid-cols-2 gap-3">
+      {% for low, skor, alasan in hasil %}
+        {{ kartu_lowongan(low, skor, alasan) }}
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="bg-white border rounded p-6">
+      <p class="font-medium">Belum ada rekomendasi.</p>
+      <p class="text-sm text-slate-500 mt-1">Belum ada tim {{ user_aktif.olahraga }} yang mencari pemain sepertimu.</p>
+      <a href="{{ url_for('tim.cari', olahraga=user_aktif.olahraga) }}" class="inline-block mt-3 underline text-sm">Lihat semua tim {{ user_aktif.olahraga }}</a>
+    </div>
+  {% endif %}
+{% endif %}
+{% endblock %}

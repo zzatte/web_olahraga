@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block judul %}{{ nama_aplikasi }}{% endblock %}</title>
+  <!-- Tailwind via CDN: tidak perlu install apa pun. Desain final dikerjakan Anggota B. -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  {#
+    Variabel yang tersedia di semua halaman:
+    - nama_aplikasi, tagline
+    - user_aktif : objek Pengguna/Atlet yang sedang login, atau None
+  #}
+  <header class="bg-white border-b">
+    <nav class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+      <a href="{{ url_for('beranda') }}" class="font-bold text-lg">{{ nama_aplikasi }}</a>
+
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+        <a href="{{ url_for('tim.cari') }}">Cari tim</a>
+        <a href="{{ url_for('lowongan.daftar') }}">Lowongan</a>
+        <a href="{{ url_for('lomba.daftar') }}">Lomba</a>
+        {% if user_aktif %}<a href="{{ url_for('lowongan.rekomendasi_untukku') }}">Untukku</a>{% endif %}
+      </div>
+
+      <div class="flex items-center gap-3 text-sm">
+        {% if user_aktif %}
+          {% if not user_aktif.punya_profil() %}
+            <a href="{{ url_for('profil.edit') }}" class="text-orange-600">Lengkapi profil</a>
+          {% endif %}
+          <a href="{{ url_for('profil.milik_saya') }}">@{{ user_aktif.username }}</a>
+          <form method="post" action="{{ url_for('auth.keluar') }}">
+            {{ csrf_input() }}
+            <button type="submit" class="text-slate-500 underline">Keluar</button>
+          </form>
+        {% else %}
+          <a href="{{ url_for('auth.masuk') }}">Masuk</a>
+          <a href="{{ url_for('auth.daftar') }}" class="border rounded px-3 py-1">Daftar</a>
+        {% endif %}
+      </div>
+    </nav>
+  </header>
+
+  <!-- Pesan flash: flash("teks", "sukses" | "error" | "info") -->
+  {% with pesan_list = get_flashed_messages(with_categories=true) %}
+    {% if pesan_list %}
+      <div class="max-w-5xl mx-auto px-4 mt-4 space-y-2 w-full">
+        {% for kategori, pesan in pesan_list %}
+          <div class="pesan pesan-{{ kategori }} rounded border px-3 py-2 text-sm">{{ pesan }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <main class="max-w-5xl mx-auto px-4 py-6 w-full flex-1">
+    {% block isi %}{% endblock %}
+  </main>
+
+  <footer class="text-center text-xs text-slate-400 py-6">
+    {{ nama_aplikasi }} — Tugas Akhir DDP 1
+  </footer>
+</body>
+</html>

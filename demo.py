@@ -84,10 +84,15 @@ def main():
               f"({r['jumlah']} ulasan) — {r['label']}")
 
     # 7. Verifikasi prestasi
-    judul("7. Antrean Verifikasi Prestasi (untuk admin)")
+    judul("7. Antrean Admin: Verifikasi Prestasi & Lomba")
     for p in query_pengguna.prestasi_menunggu(kon):
         pemilik = query_pengguna.ambil_pengguna(kon, p.atlet_id)
         print(f"- {p.judul} ({p.tahun}) oleh {pemilik.nama} — status: {p.status}")
+
+    print("\nLomba kiriman atlet yang menunggu persetujuan admin:")
+    for t in query_turnamen.turnamen_menunggu(kon):
+        pengirim = query_pengguna.ambil_pengguna(kon, t.penyelenggara_id)
+        print(f"- {t.nama} ({t.olahraga}) oleh {pengirim.nama} — status: {t.status_persetujuan}")
 
     # 8. Rekomendasi
     judul(f"8. Tim yang Cocok untuk {budi.nama}")
