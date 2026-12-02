@@ -335,6 +335,61 @@ def test_validasi_link():
 
 
 # ---------------------------------------------------------------
+# pertemanan.py
+# ---------------------------------------------------------------
+
+def test_status_dan_aksi_pertemanan():
+    from core import pertemanan
+    from core.models import Pertemanan
+    relasi = [Pertemanan(1, 1, 2, "diterima"), Pertemanan(2, 3, 1, "menunggu")]
+    assert pertemanan.status_hubungan(1, 1, relasi) == "diri_sendiri"
+    assert pertemanan.status_hubungan(1, 2, relasi) == "teman"
+    assert pertemanan.status_hubungan(2, 1, relasi) == "teman"        # dua arah
+    assert pertemanan.status_hubungan(1, 3, relasi) == "masuk"
+    assert pertemanan.status_hubungan(3, 1, relasi) == "terkirim"
+    assert pertemanan.status_hubungan(1, 4, relasi) == "tidak_ada"
+
+    assert pertemanan.aksi_tambah_teman(1, 4, relasi) == "kirim"
+    assert pertemanan.aksi_tambah_teman(1, 3, relasi) == "terima"     # saling minta
+    assert harus_error(pertemanan.aksi_tambah_teman, 1, 2, relasi)   # sudah teman
+    assert harus_error(pertemanan.aksi_tambah_teman, 3, 1, relasi)   # sudah dikirim
+    assert harus_error(Pertemanan, None, 5, 5)                       # diri sendiri
+
+
+def test_teman_bersama_pakai_set():
+    from core import pertemanan
+    from core.models import Pertemanan
+    relasi = [Pertemanan(None, 1, 3, "diterima"), Pertemanan(None, 2, 3, "diterima"),
+              Pertemanan(None, 1, 4, "diterima"), Pertemanan(None, 2, 4, "diterima"),
+              Pertemanan(None, 1, 5, "menunggu"), Pertemanan(None, 2, 5, "diterima")]
+    assert pertemanan.himpunan_teman(1, relasi) == {3, 4}            # 5 belum diterima
+    assert pertemanan.teman_bersama(1, 2, relasi) == {3, 4}
+
+
+def test_saran_teman():
+    from core import pertemanan
+    from core.models import Pertemanan
+    saya = atlet(1, kota="Depok")
+    kenal = atlet(2, posisi="Pivot", kota="Depok")        # teman bersama + futsal + kota
+    satu_tim = atlet(3, posisi="Flank", kota="Bogor")     # satu tim + futsal
+    jauh = atlet(4, "Valorant", "Duelist", kota="Medan")  # tidak ada kesamaan
+    sudah = atlet(5, posisi="Anchor")                     # sudah berteman
+    perantara = atlet(6, "Basket", "PG", kota="Bekasi")
+    relasi = [Pertemanan(None, 1, 6, "diterima"), Pertemanan(None, 2, 6, "diterima"),
+              Pertemanan(None, 1, 5, "diterima")]
+    tim_per_user = {1: {10}, 3: {10}}
+
+    hasil = pertemanan.saran_teman(saya, [saya, kenal, satu_tim, jauh, sudah, perantara],
+                                   relasi, tim_per_user)
+    skor = {orang.id: s for orang, s, _a in hasil}
+    assert skor[3] == 30 + 20                             # satu tim + olahraga
+    assert skor[2] == 10 + 20 + 15                        # 1 teman bersama + olahraga + kota
+    # Urut skor tertinggi; 4 (tidak ada kesamaan), 5 (sudah teman), dan
+    # 6 (beda olahraga & kota, tanpa teman bersama) tidak disarankan
+    assert [orang.id for orang, _s, _a in hasil] == [3, 2]
+
+
+# ---------------------------------------------------------------
 # Penjalan tes
 # ---------------------------------------------------------------
 

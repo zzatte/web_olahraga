@@ -26,8 +26,8 @@ from flask import Flask, g, render_template
 
 import config
 from core import format, turnamen
-from database import koneksi, query_pengguna, query_tim, query_turnamen
-from routes import auth, lomba, lowongan, profil, tim
+from database import koneksi, query_pengguna, query_teman, query_tim, query_turnamen
+from routes import auth, lomba, lowongan, profil, teman, tim
 from routes.bantuan import ambil_db, cek_csrf, csrf_input, muat_pengguna, tutup_db
 
 # ---------------------------------------------------------------
@@ -82,17 +82,21 @@ app.jinja_env.globals["csrf_input"] = csrf_input
 @app.context_processor
 def data_untuk_semua_halaman():
     """Variabel di dictionary ini otomatis tersedia di SEMUA template."""
+    user = g.get("user")
     return {
         "nama_aplikasi": config.NAMA_APLIKASI,
         "tagline": config.TAGLINE,
-        "user_aktif": g.get("user"),       # None jika belum login
+        "user_aktif": user,                # None jika belum login
+        # Angka di badge navbar "Teman (2)"
+        "jumlah_permintaan_teman": (
+            query_teman.jumlah_permintaan_masuk(ambil_db(), user.id) if user else 0),
     }
 
 
 # ---------------------------------------------------------------
 # 4. Kelompok halaman dari folder routes/
 # ---------------------------------------------------------------
-for blueprint in (auth.bp, profil.bp, tim.bp, lowongan.bp, lomba.bp):
+for blueprint in (auth.bp, profil.bp, tim.bp, lowongan.bp, lomba.bp, teman.bp):
     app.register_blueprint(blueprint)
 
 

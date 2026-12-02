@@ -399,6 +399,62 @@ def test_tambah_lomba_ditolak_jika_salah():
 
 
 # ---------------------------------------------------------------
+# Pertemanan
+# ---------------------------------------------------------------
+
+def test_daftar_teman_hanya_untuk_yang_login():
+    tamu = klien_baru()
+    halaman = teks(tamu.get("/atlet/raka"))
+    assert "untuk melihat teman" in halaman and "Dimas Aditya" not in halaman
+    assert tamu.get("/teman").status_code == 302
+
+    klien = klien_baru()
+    masuk(klien, "budi")
+    halaman = teks(klien.get("/atlet/raka"))
+    assert "Dimas Aditya" in halaman and "1 teman bersama" in halaman
+    assert "+ Tambah teman" in halaman
+
+
+def test_alur_tambah_dan_terima_teman():
+    pengirim = klien_baru()
+    masuk(pengirim, "ayu")
+    respons = pengirim.post("/teman/putra/tambah", data={"kembali": "/atlet/putra"})
+    assert respons.headers["Location"].endswith("/atlet/putra")
+    assert "Menunggu" in teks(pengirim.get("/atlet/putra"))
+
+    penerima = klien_baru()
+    masuk(penerima, "putra")
+    assert 'rounded-full px-1.5">1<' in teks(penerima.get("/"))     # badge navbar
+    assert "Ayu Lestari" in teks(penerima.get("/teman"))
+    penerima.post("/teman/ayu/terima")
+    assert "✓ Teman" in teks(penerima.get("/atlet/ayu"))
+    assert "✓ Teman" in teks(pengirim.get("/atlet/putra"))           # dua arah
+
+    penerima.post("/teman/ayu/hapus")
+    assert "+ Tambah teman" in teks(pengirim.get("/atlet/putra"))
+
+
+def test_aksi_teman_tidak_valid():
+    klien = klien_baru()
+    masuk(klien, "budi")
+    respons = klien.post("/teman/budi/tambah", follow_redirects=True)
+    assert "diri sendiri" in teks(respons)
+    assert klien.post("/teman/tidak_ada/tambah").status_code == 404
+    assert klien.post("/teman/raka/curang").status_code == 404
+    # Kembali ke alamat luar ditolak
+    respons = klien.post("/teman/ayu/tambah", data={"kembali": "https://situs-jahat.com"})
+    assert "situs-jahat" not in respons.headers["Location"]
+
+
+def test_halaman_teman_dan_saran():
+    klien = klien_baru()
+    masuk(klien, "budi")
+    halaman = teks(klien.get("/teman"))
+    assert "Orang yang mungkin kamu kenal" in halaman
+    assert "Raka Pratama" in halaman and "teman bersama" in halaman
+
+
+# ---------------------------------------------------------------
 # Keamanan form
 # ---------------------------------------------------------------
 

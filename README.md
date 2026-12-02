@@ -5,7 +5,7 @@
 
 Isi saat ini: logika backend dalam Python murni, database SQLite, dan web Flask
 dengan akun (username/Google), profil atlet, cari tim, halaman tim, lowongan,
-rekomendasi, dan info lomba. Upload bukti prestasi, halaman admin, dan form
+rekomendasi, info lomba, dan pertemanan. Upload bukti prestasi, halaman admin, dan form
 review menyusul.
 
 ---
@@ -17,7 +17,7 @@ Butuh **Python 3.10+** (sudah dites dengan 3.13; aman untuk 3.14). Satu-satunya 
 Buka terminal **di folder `sportlink/`**, lalu:
 
 ```bash
-# 1) Jalankan semua tes (harus 24/24, 8/8, dan 27/27 lulus)
+# 1) Jalankan semua tes (harus 27/27, 10/10, dan 31/31 lulus)
 python -m tests.test_core
 python -m tests.test_database
 python -m tests.test_app
@@ -53,6 +53,7 @@ sportlink/
 │   ├── rekomendasi.py      ← algoritma "Tim yang cocok untukmu"
 │   ├── turnamen.py         ← status & countdown lomba, validasi tambah lomba
 │   ├── rating.py           ← rata-rata bintang & label kepercayaan
+│   ├── pertemanan.py       ← status teman, teman bersama (set), saran teman
 │   ├── verifikasi.py       ← upload bukti & alur verifikasi admin
 │   └── format.py           ← format rupiah, tanggal Indonesia, bintang
 ├── database/
@@ -62,6 +63,7 @@ sportlink/
 │   ├── query_tim.py        ← tim, anggota, jadwal, riwayat, lowongan
 │   ├── query_turnamen.py   ← tambah, ambil, & setujui lomba
 │   ├── query_review.py     ← ulasan
+│   ├── query_teman.py      ← kirim/terima/tolak/hapus teman
 │   ├── seed.py             ← data contoh
 │   └── kelola_akun.py      ← menu terminal admin (role, setujui lomba)
 ├── routes/                 ← halaman web (Blueprint)
@@ -70,7 +72,8 @@ sportlink/
 │   ├── profil.py           ← edit profil, profil publik, prestasi
 │   ├── tim.py              ← cari tim, buat tim, halaman tim, aksi kapten
 │   ├── lowongan.py         ← daftar lowongan, rekomendasi
-│   └── lomba.py            ← daftar, detail, & tambah lomba
+│   ├── lomba.py            ← daftar, detail, & tambah lomba
+│   └── teman.py            ← halaman teman & tombol pertemanan
 ├── templates/              ← HTML (Jinja). Desain final: Anggota B
 │   ├── base.html, beranda.html, error.html
 │   ├── _komponen.html      ← macro: kartu tim/lowongan/lomba, dropdown, rating
@@ -78,12 +81,13 @@ sportlink/
 │   ├── profil/             ← edit, publik
 │   ├── tim/                ← cari, buat, detail
 │   ├── lowongan/           ← daftar, rekomendasi
-│   └── lomba/              ← daftar, detail, tambah
+│   ├── lomba/              ← daftar, detail, tambah
+│   └── teman/              ← daftar (teman, permintaan, saran)
 ├── static/css/style.css
 ├── tests/
-│   ├── test_core.py        ← 24 tes logika
-│   ├── test_database.py    ← 8 tes database
-│   └── test_app.py         ← 27 tes halaman web
+│   ├── test_core.py        ← 27 tes logika
+│   ├── test_database.py    ← 10 tes database
+│   └── test_app.py         ← 31 tes halaman web
 ├── data/                   ← file sportlink.db (dibuat otomatis, jangan di-commit)
 └── uploads/                ← file bukti prestasi (dibuat otomatis, jangan di-commit)
 ```
@@ -105,6 +109,7 @@ sportlink/
 | 7 | Verifikasi prestasi | `verifikasi.py` | **File handling** (`open(..., "wb")`), `os.path`, `try/except OSError`, dictionary aturan status |
 | 8 | Rekomendasi otomatis | `rekomendasi.py` | **Algoritma skor**, tuple, unpacking, `sort(key=...)` |
 | 9 | Review/rating | `rating.py`, `query_review.py` | Rata-rata, pembagian aman, dictionary penghitung |
+| – | Pertemanan | `core/pertemanan.py`, `database/query_teman.py` | **Set & operasi set** (`&` teman bersama, `|` gabungan), set comprehension, dictionary berisi fungsi |
 | – | Login & akun | `core/auth.py`, `core/google_oauth.py`, `routes/bantuan.py`, `routes/auth.py` | `hashlib`, perulangan `while`, **decorator** (`login_required`), lambda sebagai argumen, `urllib` + `json` |
 
 ---
@@ -149,7 +154,7 @@ Cukup tambahkan satu entri di `core/konstanta.py`:
 
 ```bash
 pip install -r requirements.txt   # sekali saja, untuk install Flask
-python -m tests.test_app          # cek halaman web (27/27 lulus)
+python -m tests.test_app          # cek halaman web (31/31 lulus)
 python app.py                     # jalankan server
 ```
 
@@ -242,7 +247,35 @@ Kolom baru otomatis ditambahkan ke database lama saat `python app.py` dijalankan
 
 Aturan keamanan yang sudah diterapkan: aksi kapten ditolak (403) untuk non-kapten, link pendaftaran wajib `http(s)://`, lomba yang belum disetujui tidak bisa dibuka orang lain (404), dan riwayat pertandingan tidak boleh bertanggal di masa depan.
 
-## 10. Langkah berikutnya
+## 10. Pertemanan
+
+Model **dua arah** (seperti "Connect" di LinkedIn): A mengirim permintaan → B menerima → keduanya berteman.
+
+| Halaman / aksi | Keterangan |
+|---|---|
+| `/teman` | Daftar teman, permintaan masuk, permintaan terkirim, **Orang yang mungkin kamu kenal** |
+| Tombol di `/atlet/<username>` | *+ Tambah teman* → *Menunggu · Batalkan* → (penerima: *Terima / Tolak*) → *✓ Teman* |
+| Navbar | Link **Teman** dengan badge merah jumlah permintaan baru |
+
+**Aturan:**
+- Daftar teman dan tombol pertemanan **hanya terlihat oleh user yang sudah login**.
+- Tidak bisa menambah diri sendiri atau mengirim permintaan dua kali.
+- Jika A dan B saling mengirim permintaan, keduanya otomatis berteman.
+
+**Saran teman** (`core/pertemanan.py`, bobot di `BOBOT_SARAN`):
+
+| Kriteria | Poin |
+|---|---|
+| Setiap teman bersama (dihitung dengan irisan set `teman_a & teman_b`) | +10 (maks. 40) |
+| Satu tim | +30 |
+| Olahraga sama | +20 |
+| Kota sama | +15 |
+
+Orang yang sudah berteman atau sedang menunggu tidak disarankan. Maksimal 5 orang, urut skor tertinggi.
+
+Data contoh: `raka` punya 2 teman dan 1 permintaan masuk (dari `kevin`); `budi` mendapat saran `raka` karena teman bersama `dimas`.
+
+## 11. Langkah berikutnya
 
 1. Upload bukti prestasi & halaman admin (verifikasi prestasi, setujui lomba, ubah role) — Anggota C
 2. Form review/rating tim & penyelenggara — Anggota C

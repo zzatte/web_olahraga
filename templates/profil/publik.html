@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_komponen.html" import tombol_teman, baris_orang %}
 
 {#
   Variabel dari route profil.publik:
@@ -8,6 +9,11 @@
   - daftar_tim     : list objek Tim tempat atlet bergabung
   - lomba_kiriman  : list objek Turnamen yang dikirim user ini (hanya untuk pemilik)
   - tahun_sekarang : int, batas atas input tahun prestasi
+  - teman          : dict {"daftar": list teman atlet ini,
+                           "status": status hubungan user_aktif dengan atlet ini
+                                     (None jika belum login),
+                           "bersama": list teman bersama}
+                     Daftar teman hanya diisi jika user sudah login.
 
   Atribut Atlet yang bisa dipakai: nama, username, olahraga, kategori, posisi,
   level, kota, bio, terverifikasi (bool), prestasi (list objek Prestasi)
@@ -31,6 +37,8 @@
     </div>
     {% if milik_sendiri %}
       <a href="{{ url_for('profil.edit') }}" class="border rounded px-3 py-1 text-sm">Edit profil</a>
+    {% elif teman.status %}
+      {{ tombol_teman(atlet, teman.status, url_for('profil.publik', username=atlet.username)) }}
     {% endif %}
   </div>
 
@@ -108,6 +116,31 @@
   {% endif %}
 </section>
 {% endif %}
+
+<section class="bg-white border rounded p-6 mb-4">
+  {% if user_aktif %}
+    <div class="flex justify-between items-baseline mb-3">
+      <h2 class="font-semibold">Teman ({{ teman.daftar | length }})</h2>
+      {% if milik_sendiri %}<a href="{{ url_for('teman.daftar') }}" class="text-sm underline">Kelola teman</a>{% endif %}
+    </div>
+    {% if teman.bersama and not milik_sendiri %}
+      <p class="text-sm text-emerald-700 mb-2">{{ teman.bersama | length }} teman bersama:
+        {{ teman.bersama | map(attribute="nama") | join(", ") }}</p>
+    {% endif %}
+    {% if teman.daftar %}
+      <ul class="grid sm:grid-cols-2 gap-3">
+        {% for orang in teman.daftar %}<li>{{ baris_orang(orang) }}</li>{% endfor %}
+      </ul>
+    {% else %}
+      <p class="text-sm text-slate-500">Belum punya teman.</p>
+    {% endif %}
+  {% else %}
+    <h2 class="font-semibold mb-2">Teman</h2>
+    <p class="text-sm text-slate-500">
+      <a href="{{ url_for('auth.masuk', next=request.path) }}" class="underline">Masuk</a> untuk melihat teman dan menambahkan {{ atlet.nama }} sebagai teman.
+    </p>
+  {% endif %}
+</section>
 
 {% if milik_sendiri and lomba_kiriman %}
 <section class="bg-white border rounded p-6">

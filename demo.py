@@ -10,8 +10,9 @@ Jalankan:
 """
 
 import config
-from core import format, pencarian, rekomendasi, turnamen
-from database import koneksi, query_pengguna, query_review, query_tim, query_turnamen
+from core import format, pencarian, pertemanan, rekomendasi, turnamen
+from database import (koneksi, query_pengguna, query_review, query_teman, query_tim,
+                      query_turnamen)
 
 
 def judul(teks):
@@ -101,6 +102,21 @@ def main():
         print("Belum ada rekomendasi.")
     for low, skor, alasan in hasil:
         print(f"- [{skor}/100] {low.judul()}  →  {', '.join(alasan)}")
+
+    # 9. Pertemanan
+    judul("9. Pertemanan & Saran Teman")
+    raka = query_pengguna.ambil_pengguna_by_username(kon, "raka")
+    teman_raka = query_teman.daftar_teman(kon, raka.id)
+    print(f"Teman {raka.nama}: {', '.join(p.nama for p in teman_raka)}")
+    print(f"Permintaan masuk untuk {raka.nama}: "
+          f"{', '.join(p.nama for p in query_teman.permintaan_masuk(kon, raka.id))}")
+    relasi = query_teman.semua_relasi(kon)
+    bersama = pertemanan.teman_bersama(budi.id, raka.id, relasi)    # operasi set &
+    print(f"Teman bersama {budi.nama} & {raka.nama}: "
+          f"{[query_pengguna.ambil_pengguna(kon, i).nama for i in bersama]}")
+    print(f"\nOrang yang mungkin dikenal {budi.nama}:")
+    for orang, skor, alasan in query_teman.saran_untuk(kon, budi):
+        print(f"- [{skor}] {orang.nama}  →  {', '.join(alasan)}")
 
     kon.close()
     print()

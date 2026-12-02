@@ -22,7 +22,8 @@ import os
 from datetime import date, timedelta
 
 import config
-from database import koneksi, query_pengguna, query_review, query_tim, query_turnamen
+from database import (koneksi, query_pengguna, query_review, query_teman, query_tim,
+                      query_turnamen)
 
 PASSWORD_DEMO = "sportlink123"
 
@@ -165,6 +166,21 @@ def isi_data(kon):
     ]
     for penulis, jenis, target, bintang, komentar in ulasan:
         query_review.tambah_review(kon, id_user[penulis], jenis, target, bintang, komentar)
+
+    # ---------- 7. Pertemanan ----------
+    # (pengirim, penerima, diterima?)
+    relasi = [
+        ("raka", "dimas", True),
+        ("raka", "sinta", True),
+        ("dimas", "budi", True),      # Dimas = teman bersama Budi & Raka
+        ("fajar", "rizky", True),
+        ("kevin", "raka", False),     # permintaan masuk untuk Raka
+        ("nadia", "fajar", False),    # permintaan masuk untuk Fajar
+    ]
+    for pengirim, penerima, diterima in relasi:
+        query_teman.tambah_teman(kon, id_user[pengirim], id_user[penerima])
+        if diterima:
+            query_teman.terima(kon, id_user[penerima], id_user[pengirim])
 
     return id_user
 
