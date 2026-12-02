@@ -17,6 +17,14 @@ NAMA_APLIKASI = "SportLink"
 TAGLINE = "Temukan tim, rekan main, dan lomba olahraga & e-sport"
 
 # ---------------------------------------------------------------
+# Kunci rahasia Flask untuk mengamankan session (cookie login).
+# os.environ.get(nama, default): ambil dari environment variable jika
+# ada (dipakai saat deploy), jika tidak pakai nilai sementara.
+# JANGAN pakai nilai default ini saat web sudah online.
+# ---------------------------------------------------------------
+SECRET_KEY = os.environ.get("SPORTLINK_SECRET_KEY", "kunci-sementara-untuk-development")
+
+# ---------------------------------------------------------------
 # Lokasi file
 # os.path.dirname(__file__) = folder tempat file config.py ini berada,
 # jadi path tetap benar di Windows, Mac, maupun Linux.

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block judul %}{{ nama_aplikasi }}{% endblock %}</title>
+  <!-- Tailwind via CDN: tidak perlu install apa pun. Desain final dikerjakan Anggota B. -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Navbar sederhana (link fitur lain ditambahkan di tahap berikutnya) -->
+  <header class="bg-white border-b">
+    <nav class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+      <a href="{{ url_for('beranda') }}" class="font-bold text-lg">{{ nama_aplikasi }}</a>
+      <div class="text-sm text-slate-500">Cari tim · Lowongan · Lomba</div>
+    </nav>
+  </header>
+
+  <!-- Pesan flash (misalnya "Login berhasil"), dipakai mulai tahap login -->
+  {% with pesan_list = get_flashed_messages(with_categories=true) %}
+    {% if pesan_list %}
+      <div class="max-w-5xl mx-auto px-4 mt-4 space-y-2">
+        {% for kategori, pesan in pesan_list %}
+          <div class="pesan pesan-{{ kategori }} rounded border px-3 py-2 text-sm">{{ pesan }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <main class="max-w-5xl mx-auto px-4 py-6 w-full flex-1">
+    {% block isi %}{% endblock %}
+  </main>
+
+  <footer class="text-center text-xs text-slate-400 py-6">
+    {{ nama_aplikasi }} — Tugas Akhir DDP 1
+  </footer>
+</body>
+</html>

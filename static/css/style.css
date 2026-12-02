@@ -1,0 +1,9 @@
+/*
+  style.css — CSS tambahan di luar Tailwind.
+  Desain final dikerjakan Anggota B; file ini boleh diubah bebas.
+*/
+
+/* Warna pesan flash berdasarkan kategori: flash("...", "sukses") */
+.pesan-sukses { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
+.pesan-error  { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+.pesan-info   { background: #eff6ff; border-color: #93c5fd; color: #1e40af; }

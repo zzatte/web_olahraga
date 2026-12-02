@@ -121,9 +121,40 @@ Cukup tambahkan satu entri di `core/konstanta.py`:
 "Sepak Bola": {"kategori": "Sport", "posisi": ["Kiper", "Bek", "Gelandang", "Penyerang"]},
 ```
 
-## 7. Langkah berikutnya
+## 7. Menjalankan web (Flask)
 
-1. Route Flask (`app.py` + `routes/`) yang memanggil fungsi di `database/` dan `core/`
-2. Template HTML + Tailwind (mobile-friendly)
-3. Upload file lewat form, halaman admin verifikasi
-4. Deploy ke PythonAnywhere
+```bash
+pip install -r requirements.txt   # sekali saja, untuk install Flask
+python -m tests.test_app          # cek server (3/3 lulus)
+python app.py                     # jalankan server
+```
+
+Buka **http://127.0.0.1:5000** di browser. Tekan `Ctrl+C` di terminal untuk mematikan server.
+
+| File | Isi |
+|---|---|
+| `app.py` | Membuat aplikasi Flask, koneksi database per request (`ambil_db()`), filter Jinja, halaman beranda & error |
+| `templates/base.html` | Kerangka semua halaman (navbar, pesan flash, footer). Halaman lain memakai `{% extends "base.html" %}` |
+| `templates/beranda.html` | Statistik + 3 lomba yang masih dibuka |
+| `templates/error.html` | Halaman 404 / 413 / 500 |
+| `static/css/style.css` | CSS tambahan di luar Tailwind |
+
+**Filter yang bisa dipakai di semua template:**
+
+| Di HTML | Hasil |
+|---|---|
+| `{{ 1500000 \| rupiah }}` | Rp1.500.000 (0 → Gratis) |
+| `{{ tgl \| tanggal }}` | 20 Des 2026 |
+| `{{ 4.3 \| bintang }}` | ★★★★☆ |
+| `{{ lomba \| status_lomba }}` | Dibuka / Segera ditutup / ... |
+| `{{ lomba \| countdown }}` | Sisa 2 hari pendaftaran |
+| `{{ rentang_tanggal(mulai, selesai) }}` | 20-22 Des 2026 |
+| `{{ nama_aplikasi }}`, `{{ tagline }}` | dari `config.py` |
+
+## 8. Langkah berikutnya
+
+1. Login, register, logout, session (`routes/auth.py`)
+2. Route fitur: cari tim, lowongan, rekomendasi, lomba, halaman tim
+3. Template HTML + Tailwind (mobile-friendly)
+4. Upload file lewat form, halaman admin verifikasi
+5. Deploy ke PythonAnywhere
