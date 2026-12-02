@@ -36,9 +36,16 @@ class Pengguna:
     def is_admin(self):
         return self.role == "admin"
 
-    def bisa_buat_turnamen(self):
-        """Hanya penyelenggara dan admin yang boleh memasang lomba."""
+    def lomba_langsung_disetujui(self):
+        """Semua user boleh mengirim info lomba. Lomba dari penyelenggara
+        dan admin langsung tampil; lomba dari atlet biasa menunggu
+        persetujuan admin dulu (mencegah lomba abal-abal)."""
         return self.role in ("penyelenggara", "admin")
+
+    def punya_profil(self):
+        """Pengguna biasa belum punya profil olahraga.
+        Method ini di-OVERRIDE (ditimpa) oleh class Atlet."""
+        return False
 
     def __repr__(self):
         return f"<Pengguna {self.username} ({self.role})>"
@@ -76,6 +83,11 @@ class Atlet(Pengguna):
         any() = True jika ada minimal satu elemen yang bernilai True.
         """
         return any(p.status == "terverifikasi" for p in self.prestasi)
+
+    def punya_profil(self):
+        """Override dari Pengguna: Atlet pasti sudah punya profil.
+        Contoh POLYMORPHISM: method yang sama, hasil berbeda per class."""
+        return True
 
     def tambah_prestasi(self, prestasi):
         self.prestasi.append(prestasi)
@@ -304,10 +316,12 @@ class Turnamen:
     supaya class ini tetap sederhana.
     """
 
+    STATUS_PERSETUJUAN = ["menunggu", "disetujui", "ditolak"]
+
     def __init__(self, id, nama, olahraga, penyelenggara_id,
                  buka_daftar, tutup_daftar, tanggal_mulai, tanggal_selesai,
                  online, lokasi, biaya, total_hadiah, link_daftar="",
-                 deskripsi=""):
+                 deskripsi="", status_persetujuan="disetujui", catatan_admin=""):
         self.id = id
         self.nama = validasi.wajib_diisi(nama, "Nama turnamen")
         self.olahraga = validasi.validasi_olahraga(olahraga)
@@ -322,6 +336,10 @@ class Turnamen:
         self.total_hadiah = validasi.angka_bulat(total_hadiah, "Total hadiah", minimal=0)
         self.link_daftar = link_daftar
         self.deskripsi = deskripsi
+        # menunggu -> disetujui / ditolak (oleh admin)
+        self.status_persetujuan = validasi.harus_salah_satu(
+            status_persetujuan, self.STATUS_PERSETUJUAN, "Status persetujuan")
+        self.catatan_admin = catatan_admin
 
     @property
     def kategori(self):
