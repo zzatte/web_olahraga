@@ -389,6 +389,83 @@ def test_saran_teman():
     assert [orang.id for orang, _s, _a in hasil] == [3, 2]
 
 
+def test_statistik_hitung_per_role():
+    from core import statistik
+    daftar = [
+        atlet(1),
+        atlet(2),
+        Pengguna(3, "eo1", "eo1@x.id", "EO Satu", role="penyelenggara"),
+        Pengguna(4, "adm", "adm@x.id", "Admin", role="admin"),
+    ]
+    assert statistik.hitung_per_role(daftar) == {
+        "atlet": 2,
+        "penyelenggara": 1,
+        "admin": 1,
+    }
+    assert statistik.hitung_per_role([]) == {}
+
+
+def test_statistik_hitung_per_olahraga():
+    from core import statistik
+    a1 = atlet(1, "Futsal", "Kiper")
+    a1.semua_olahraga = {"Futsal", "Mobile Legends"}
+    a2 = atlet(2, "Mobile Legends", "Jungler")
+    a2.semua_olahraga = {"Mobile Legends"}
+    a3 = atlet(3, "Basket", "PG")   # tanpa atribut semua_olahraga -> fallback ke olahraga
+
+    hasil = statistik.hitung_per_olahraga([a1, a2, a3])
+    assert list(hasil.items()) == [
+        ("Mobile Legends", 2),
+        ("Basket", 1),
+        ("Futsal", 1),
+    ]
+
+
+def test_statistik_hitung_status_lomba():
+    from datetime import timedelta
+    from core import statistik
+    hari_ini = date.today()
+    lomba_dibuka = Turnamen(
+        1, "Piala Kota", "Futsal", 10,
+        hari_ini - timedelta(days=2), hari_ini + timedelta(days=10),
+        hari_ini + timedelta(days=15), hari_ini + timedelta(days=17),
+        False, "Depok", 0, 1000000,
+    )
+    lomba_selesai = Turnamen(
+        2, "Turnamen Lama", "Basket", 10,
+        hari_ini - timedelta(days=30), hari_ini - timedelta(days=10),
+        hari_ini - timedelta(days=8), hari_ini - timedelta(days=5),
+        False, "Jakarta", 0, 500000,
+    )
+
+    class LombaDenganMethod:
+        def status_pendaftaran(self):
+            return "Dibuka"
+
+    hasil = statistik.hitung_status_lomba([lomba_dibuka, lomba_selesai, LombaDenganMethod()])
+    assert hasil == {"Dibuka": 2, "Selesai": 1}
+
+
+def test_statistik_hitung_pertemanan():
+    from core import statistik
+    from core.models import Pertemanan
+    relasi = [
+        Pertemanan(1, 1, 2, "diterima"),
+        Pertemanan(2, 1, 3, "diterima"),
+        Pertemanan(3, 2, 4, "menunggu"),
+    ]
+    assert statistik.hitung_pertemanan(relasi) == {"diterima": 2, "menunggu": 1}
+    assert statistik.hitung_pertemanan([]) == {}
+
+
+def test_statistik_persentase():
+    from core import statistik
+    assert statistik.persentase(1, 4) == 25.0
+    assert statistik.persentase(2, 3) == 66.7
+    assert statistik.persentase(0, 5) == 0.0
+    assert statistik.persentase(5, 0) == 0.0
+
+
 # ---------------------------------------------------------------
 # Penjalan tes
 # ---------------------------------------------------------------
