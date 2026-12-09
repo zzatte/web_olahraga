@@ -454,6 +454,14 @@ def test_halaman_teman_dan_saran():
     assert "Raka Pratama" in halaman and "teman bersama" in halaman
 
 
+def test_cari_atlet():
+    klien = klien_baru()
+    halaman = teks(klien.get("/atlet?olahraga=Futsal&kota=Depok"))
+    assert "Cari atlet" in halaman
+    assert "Raka Pratama" in halaman
+    assert "Nadia" not in halaman
+
+
 # ---------------------------------------------------------------
 # Keamanan form
 # ---------------------------------------------------------------

@@ -143,3 +143,34 @@ def urutkan(daftar, kunci, menurun=False):
     Contoh: urutkan(daftar_turnamen, "total_hadiah", menurun=True)
     """
     return sorted(daftar, key=lambda obj: getattr(obj, kunci), reverse=menurun)
+
+
+def filter_atlet(daftar_atlet, olahraga=None, kategori=None, kota=None,
+                 level=None, kata_kunci=""):
+    """Menyaring daftar atlet berdasarkan olahraga, kategori, kota, level,
+    dan kata kunci (nama, username, posisi, atau bio).
+
+    Konsep DDP 1: parameter default, perulangan for + continue, dan pencarian teks.
+    """
+    kata = (kata_kunci or "").lower().strip()
+    hasil = []
+    for atlet in daftar_atlet:
+        if not _cocok(atlet.olahraga, olahraga):
+            continue
+        if not _cocok(atlet.kategori, kategori):
+            continue
+        if not _cocok(atlet.kota, kota):
+            continue
+        if not _level_cukup(atlet.level, level):
+            continue
+        if kata:
+            teks_atlet = " ".join([
+                atlet.nama,
+                atlet.username,
+                atlet.posisi,
+                atlet.bio,
+            ]).lower()
+            if kata not in teks_atlet:
+                continue
+        hasil.append(atlet)
+    return hasil
