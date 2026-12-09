@@ -52,6 +52,9 @@
                 <span class="badge-angka bg-red-600 text-white text-xs py-0.5 leading-none rounded-full px-1.5">{{ jumlah_permintaan_teman }}</span>
               {% endif %}
             </a>
+            {% if user_aktif.is_admin() %}
+              <a href="{{ url_for('admin.dashboard') }}" class="text-amber-700 font-semibold hover:text-amber-800 transition">Admin</a>
+            {% endif %}
           {% endif %}
         </div>
       </div>
@@ -95,6 +98,9 @@
               <span class="badge-angka bg-red-600 text-white text-xs rounded-full px-2 py-0.5">{{ jumlah_permintaan_teman }}</span>
             {% endif %}
           </a>
+          {% if user_aktif.is_admin() %}
+            <a href="{{ url_for('admin.dashboard') }}" class="py-1 text-amber-700 font-semibold">Admin</a>
+          {% endif %}
         {% endif %}
       </div>
       <div class="pt-2 border-t border-slate-100 flex items-center justify-between">

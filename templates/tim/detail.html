@@ -175,5 +175,24 @@
       </form>
     {% endif %}
   </section>
+
+  {% if user_aktif and not adalah_kapten %}
+    <section class="bg-white border rounded p-5 md:col-span-2">
+      <h2 class="font-semibold mb-3">Beri Ulasan Tim</h2>
+      <form method="post" action="{{ url_for('review.kirim', target_jenis='tim', target_id=tim.id) }}" class="grid sm:grid-cols-4 gap-2">
+        {{ csrf_input() }}
+        <input type="hidden" name="kembali" value="{{ url_for('tim.detail', tim_id=tim.id) }}">
+        <select name="bintang" required class="border rounded px-2 py-1.5 text-sm">
+          <option value="5">★★★★★ (5)</option>
+          <option value="4">★★★★☆ (4)</option>
+          <option value="3">★★★☆☆ (3)</option>
+          <option value="2">★★☆☆☆ (2)</option>
+          <option value="1">★☆☆☆☆ (1)</option>
+        </select>
+        <input name="komentar" placeholder="Tulis ulasan singkat (opsional)" class="sm:col-span-2 border rounded px-3 py-1.5 text-sm">
+        <button type="submit" class="bg-utama text-white rounded px-3 py-1.5 text-sm font-medium">Kirim ulasan</button>
+      </form>
+    </section>
+  {% endif %}
 </div>
 {% endblock %}
