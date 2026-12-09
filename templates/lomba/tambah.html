@@ -15,66 +15,66 @@
 {% block judul %}Tambah lomba — {{ nama_aplikasi }}{% endblock %}
 
 {% block isi %}
-<div class="max-w-2xl mx-auto bg-white border rounded p-6">
-  <h1 class="text-xl font-bold mb-1">Tambah info lomba</h1>
+<div class="max-w-2xl mx-auto bg-kartu border border-white/10 rounded p-6">
+  <h1 class="text-xl font-bold text-white mb-1">Tambah info lomba</h1>
   {% if not langsung_tayang %}
-    <p class="text-sm text-slate-500 mb-4">Lomba yang kamu kirim akan dicek admin dulu sebelum tampil untuk umum.</p>
+    <p class="text-sm text-slate-400 mb-4">Lomba yang kamu kirim akan dicek admin dulu sebelum tampil untuk umum.</p>
   {% endif %}
 
   <form method="post" class="space-y-4 mt-4">
     {{ csrf_input() }}
     <div class="grid sm:grid-cols-3 gap-3">
       <label class="block sm:col-span-2">
-        <span class="text-xs text-slate-500">Nama lomba</span>
-        <input name="nama" value="{{ isi_form.nama }}" required maxlength="80" class="mt-1 w-full border rounded px-2 py-1.5">
+        <span class="text-xs text-slate-400">Nama lomba</span>
+        <input name="nama" value="{{ isi_form.nama }}" required maxlength="80" class="mt-1 w-full bg-dasar border border-white/15 text-slate-100 rounded px-2 py-1.5">
       </label>
       {{ pilihan("olahraga", "Olahraga / game", daftar_olahraga, isi_form.olahraga, teks_kosong="— pilih —", wajib=true) }}
     </div>
 
     <fieldset class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-      <legend class="text-sm font-medium mb-1 col-span-full">Tanggal</legend>
+      <legend class="text-sm font-medium text-slate-200 mb-1 col-span-full">Tanggal</legend>
       {% for nama, label in [("buka_daftar", "Buka pendaftaran"), ("tutup_daftar", "Tutup pendaftaran"),
                              ("tanggal_mulai", "Lomba mulai"), ("tanggal_selesai", "Lomba selesai")] %}
         <label class="block">
-          <span class="text-xs text-slate-500">{{ label }}</span>
-          <input name="{{ nama }}" type="date" value="{{ isi_form[nama] }}" required class="mt-1 w-full border rounded px-2 py-1.5">
+          <span class="text-xs text-slate-400">{{ label }}</span>
+          <input name="{{ nama }}" type="date" value="{{ isi_form[nama] }}" required class="mt-1 w-full bg-dasar border border-white/15 text-slate-100 rounded px-2 py-1.5">
         </label>
       {% endfor %}
     </fieldset>
 
     <div class="grid sm:grid-cols-3 gap-3 items-end">
-      <label class="flex items-center gap-2 text-sm">
-        <input type="checkbox" name="online" value="1" id="cek-online" {% if isi_form.online %}checked{% endif %}>
+      <label class="flex items-center gap-2 text-sm text-slate-300">
+        <input type="checkbox" name="online" value="1" id="cek-online" class="accent-ungu" {% if isi_form.online %}checked{% endif %}>
         Lomba online
       </label>
       <label class="block sm:col-span-2" id="isian-lokasi">
-        <span class="text-xs text-slate-500">Lokasi</span>
-        <input name="lokasi" value="{{ isi_form.lokasi }}" placeholder="Contoh: GOR Kota Depok" class="mt-1 w-full border rounded px-2 py-1.5">
+        <span class="text-xs text-slate-400">Lokasi</span>
+        <input name="lokasi" value="{{ isi_form.lokasi }}" placeholder="Contoh: GOR Kota Depok" class="mt-1 w-full bg-dasar border border-white/15 text-slate-100 placeholder-slate-500 rounded px-2 py-1.5">
       </label>
     </div>
 
     <div class="grid grid-cols-2 gap-3">
       <label class="block">
-        <span class="text-xs text-slate-500">Biaya pendaftaran (Rp, 0 = gratis)</span>
-        <input name="biaya" type="number" min="0" step="1000" value="{{ isi_form.biaya }}" placeholder="0" class="mt-1 w-full border rounded px-2 py-1.5">
+        <span class="text-xs text-slate-400">Biaya pendaftaran (Rp, 0 = gratis)</span>
+        <input name="biaya" type="number" min="0" step="1000" value="{{ isi_form.biaya }}" placeholder="0" class="mt-1 w-full bg-dasar border border-white/15 text-slate-100 placeholder-slate-500 rounded px-2 py-1.5">
       </label>
       <label class="block">
-        <span class="text-xs text-slate-500">Total hadiah (Rp)</span>
-        <input name="total_hadiah" type="number" min="0" step="1000" value="{{ isi_form.total_hadiah }}" placeholder="0" class="mt-1 w-full border rounded px-2 py-1.5">
+        <span class="text-xs text-slate-400">Total hadiah (Rp)</span>
+        <input name="total_hadiah" type="number" min="0" step="1000" value="{{ isi_form.total_hadiah }}" placeholder="0" class="mt-1 w-full bg-dasar border border-white/15 text-slate-100 placeholder-slate-500 rounded px-2 py-1.5">
       </label>
     </div>
 
     <label class="block">
-      <span class="text-xs text-slate-500">Link pendaftaran (Google Form, dsb.)</span>
-      <input name="link_daftar" type="url" value="{{ isi_form.link_daftar }}" placeholder="https://..." class="mt-1 w-full border rounded px-2 py-1.5">
+      <span class="text-xs text-slate-400">Link pendaftaran (Google Form, dsb.)</span>
+      <input name="link_daftar" type="url" value="{{ isi_form.link_daftar }}" placeholder="https://..." class="mt-1 w-full bg-dasar border border-white/15 text-slate-100 placeholder-slate-500 rounded px-2 py-1.5">
     </label>
 
     <label class="block">
-      <span class="text-xs text-slate-500">Deskripsi & peraturan</span>
-      <textarea name="deskripsi" rows="4" maxlength="2000" class="mt-1 w-full border rounded px-2 py-1.5">{{ isi_form.deskripsi }}</textarea>
+      <span class="text-xs text-slate-400">Deskripsi & peraturan</span>
+      <textarea name="deskripsi" rows="4" maxlength="2000" class="mt-1 w-full bg-dasar border border-white/15 text-slate-100 rounded px-2 py-1.5">{{ isi_form.deskripsi }}</textarea>
     </label>
 
-    <button type="submit" class="bg-slate-800 text-white rounded px-4 py-2">
+    <button type="submit" class="bg-ungu hover:bg-indigo-500 text-white rounded px-4 py-2 transition">
       {{ "Terbitkan lomba" if langsung_tayang else "Kirim untuk dicek admin" }}
     </button>
   </form>

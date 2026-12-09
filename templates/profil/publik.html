@@ -24,68 +24,68 @@
 {% block judul %}{{ atlet.nama }} — {{ nama_aplikasi }}{% endblock %}
 
 {% block isi %}
-<section class="bg-white border rounded p-6 mb-4">
+<section class="bg-kartu border border-white/10 rounded p-6 mb-4">
   <div class="flex flex-wrap items-start justify-between gap-3">
     <div>
-      <h1 class="text-2xl font-bold">
+      <h1 class="text-2xl font-bold text-white">
         {{ atlet.nama }}
         {% if atlet.punya_profil() and atlet.terverifikasi %}
-          <span class="text-sm align-middle border border-emerald-400 text-emerald-700 rounded px-2 py-0.5">✔ Terverifikasi</span>
+          <span class="text-sm align-middle bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 rounded px-2 py-0.5">✔ Terverifikasi</span>
         {% endif %}
       </h1>
-      <p class="text-slate-500">@{{ atlet.username }}</p>
+      <p class="text-slate-400">@{{ atlet.username }}</p>
     </div>
     {% if milik_sendiri %}
-      <a href="{{ url_for('profil.edit') }}" class="border rounded px-3 py-1 text-sm">Edit profil</a>
+      <a href="{{ url_for('profil.edit') }}" class="border border-white/15 text-slate-200 hover:border-ungu rounded px-3 py-1 text-sm transition">Edit profil</a>
     {% elif teman.status %}
       {{ tombol_teman(atlet, teman.status, url_for('profil.publik', username=atlet.username)) }}
     {% endif %}
   </div>
 
   {% if atlet.punya_profil() %}
-    <p class="mt-3">{{ atlet.posisi }} · {{ atlet.olahraga }} ({{ atlet.kategori }}) · {{ atlet.level }} · {{ atlet.kota }}</p>
-    {% if atlet.bio %}<p class="mt-2 text-slate-600">{{ atlet.bio }}</p>{% endif %}
+    <p class="mt-3 text-slate-200">{{ atlet.posisi }} · {{ atlet.olahraga }} ({{ atlet.kategori }}) · {{ atlet.level }} · {{ atlet.kota }}</p>
+    {% if atlet.bio %}<p class="mt-2 text-slate-300">{{ atlet.bio }}</p>{% endif %}
   {% else %}
-    <p class="mt-3 text-slate-500">
+    <p class="mt-3 text-slate-400">
       Profil olahraga belum dilengkapi.
-      {% if milik_sendiri %}<a href="{{ url_for('profil.edit') }}" class="underline">Lengkapi sekarang</a>{% endif %}
+      {% if milik_sendiri %}<a href="{{ url_for('profil.edit') }}" class="text-ungu hover:text-indigo-400 underline">Lengkapi sekarang</a>{% endif %}
     </p>
   {% endif %}
 </section>
 
 {% if atlet.punya_profil() %}
-<section class="bg-white border rounded p-6 mb-4">
-  <h2 class="font-semibold mb-3">Prestasi</h2>
+<section class="bg-kartu border border-white/10 rounded p-6 mb-4">
+  <h2 class="font-semibold text-white mb-3">Prestasi</h2>
 
   {% if atlet.prestasi %}
     <ul class="space-y-2">
       {% for p in atlet.prestasi %}
-        <li class="flex flex-wrap justify-between gap-2 border-b pb-2">
+        <li class="flex flex-wrap justify-between gap-2 border-b border-white/10 pb-2">
           <div>
-            <span class="font-medium">{{ p.judul }}</span>
-            <span class="text-slate-500">({{ p.tahun }})</span>
-            {% if p.status == "terverifikasi" %}<span class="text-emerald-700 text-sm">✔</span>{% endif %}
-            {% if p.deskripsi %}<div class="text-sm text-slate-500">{{ p.deskripsi }}</div>{% endif %}
+            <span class="font-medium text-slate-100">{{ p.judul }}</span>
+            <span class="text-slate-400">({{ p.tahun }})</span>
+            {% if p.status == "terverifikasi" %}<span class="text-emerald-400 text-sm">✔</span>{% endif %}
+            {% if p.deskripsi %}<div class="text-sm text-slate-400">{{ p.deskripsi }}</div>{% endif %}
             {% if p.status == "ditolak" and p.catatan_admin %}
-              <div class="text-xs text-red-600 mt-0.5">Ditolak: {{ p.catatan_admin }}</div>
+              <div class="text-xs text-red-400 mt-0.5">Ditolak: {{ p.catatan_admin }}</div>
             {% endif %}
           </div>
           {% if milik_sendiri %}
             <div class="flex flex-wrap items-center gap-2 text-xs">
-              <span class="border rounded px-2 py-0.5">{{ p.status | replace("_", " ") }}</span>
+              <span class="border border-white/15 text-slate-300 rounded px-2 py-0.5">{{ p.status | replace("_", " ") }}</span>
               {% if p.file_bukti %}
-                <a href="{{ url_for('verifikasi.lihat_bukti', prestasi_id=p.id) }}" target="_blank" class="text-utama underline">Lihat bukti</a>
+                <a href="{{ url_for('verifikasi.lihat_bukti', prestasi_id=p.id) }}" target="_blank" class="text-ungu hover:text-indigo-400 underline">Lihat bukti</a>
               {% endif %}
               {% if p.status != "terverifikasi" %}
                 <form method="post" action="{{ url_for('verifikasi.upload_bukti', prestasi_id=p.id) }}"
                       enctype="multipart/form-data" class="inline-flex items-center gap-1">
                   {{ csrf_input() }}
-                  <input type="file" name="bukti" accept=".png,.jpg,.jpeg,.pdf" required class="text-xs max-w-[170px]">
-                  <button type="submit" class="bg-utama text-white rounded px-2 py-1">Upload bukti</button>
+                  <input type="file" name="bukti" accept=".png,.jpg,.jpeg,.pdf" required class="text-xs text-slate-400 max-w-[170px] file:mr-2 file:rounded file:border-0 file:bg-white/10 file:px-2 file:py-1 file:text-slate-200">
+                  <button type="submit" class="bg-ungu hover:bg-indigo-500 text-white rounded px-2 py-1 transition">Upload bukti</button>
                 </form>
                 <form method="post" action="{{ url_for('profil.hapus_prestasi', prestasi_id=p.id) }}">
                   {{ csrf_input() }}
-                  <button type="submit" class="text-red-600 underline">Hapus</button>
+                  <button type="submit" class="text-red-400 hover:text-red-300 underline">Hapus</button>
                 </form>
               {% endif %}
             </div>
@@ -94,49 +94,49 @@
       {% endfor %}
     </ul>
   {% else %}
-    <p class="text-sm text-slate-500">Belum ada prestasi.</p>
+    <p class="text-sm text-slate-400">Belum ada prestasi.</p>
   {% endif %}
 
   {% if milik_sendiri %}
     <form method="post" action="{{ url_for('profil.tambah_prestasi') }}" class="mt-4 grid grid-cols-1 sm:grid-cols-4 gap-2">
       {{ csrf_input() }}
       <input name="judul" placeholder="Contoh: Juara 1 Liga Futsal Depok" required
-             class="sm:col-span-2 border rounded px-3 py-2">
+             class="sm:col-span-2 bg-dasar border border-white/15 text-slate-100 placeholder-slate-500 rounded px-3 py-2">
       <input name="tahun" type="number" min="1980" max="{{ tahun_sekarang }}" placeholder="Tahun" required
-             class="border rounded px-3 py-2">
-      <button type="submit" class="bg-slate-800 text-white rounded px-3 py-2">Tambah</button>
+             class="bg-dasar border border-white/15 text-slate-100 placeholder-slate-500 rounded px-3 py-2">
+      <button type="submit" class="bg-ungu hover:bg-indigo-500 text-white rounded px-3 py-2 transition">Tambah</button>
       <input name="deskripsi" placeholder="Keterangan (opsional)"
-             class="sm:col-span-4 border rounded px-3 py-2">
+             class="sm:col-span-4 bg-dasar border border-white/15 text-slate-100 placeholder-slate-500 rounded px-3 py-2">
     </form>
-    <p class="text-xs text-slate-500 mt-2">Upload bukti (.png, .jpg, .pdf maks. 5 MB) pada prestasi di atas untuk mendapat badge Terverifikasi setelah disetujui admin.</p>
+    <p class="text-xs text-slate-400 mt-2">Upload bukti (.png, .jpg, .pdf maks. 5 MB) pada prestasi di atas untuk mendapat badge Terverifikasi setelah disetujui admin.</p>
   {% endif %}
 </section>
 
-<section class="bg-white border rounded p-6 mb-4">
-  <h2 class="font-semibold mb-3">Tim</h2>
+<section class="bg-kartu border border-white/10 rounded p-6 mb-4">
+  <h2 class="font-semibold text-white mb-3">Tim</h2>
   {% if daftar_tim %}
     <ul class="space-y-1">
       {% for tim in daftar_tim %}
-        <li><a href="{{ url_for('tim.detail', tim_id=tim.id) }}" class="underline">{{ tim.nama }}</a> <span class="text-slate-500 text-sm">· {{ tim.olahraga }} · {{ tim.kota }}{% if tim.kapten_id == atlet.id %} · Kapten{% endif %}</span></li>
+        <li><a href="{{ url_for('tim.detail', tim_id=tim.id) }}" class="text-slate-200 hover:text-ungu underline">{{ tim.nama }}</a> <span class="text-slate-400 text-sm">· {{ tim.olahraga }} · {{ tim.kota }}{% if tim.kapten_id == atlet.id %} · Kapten{% endif %}</span></li>
       {% endfor %}
     </ul>
   {% else %}
-    <p class="text-sm text-slate-500">Belum bergabung dengan tim.</p>
+    <p class="text-sm text-slate-400">Belum bergabung dengan tim.</p>
   {% endif %}
   {% if milik_sendiri %}
-    <a href="{{ url_for('tim.buat') }}" class="inline-block mt-3 text-sm underline">+ Buat tim baru</a>
+    <a href="{{ url_for('tim.buat') }}" class="inline-block mt-3 text-sm text-ungu hover:text-indigo-400 underline">+ Buat tim baru</a>
   {% endif %}
 </section>
 {% endif %}
 
-<section class="bg-white border rounded p-6 mb-4">
+<section class="bg-kartu border border-white/10 rounded p-6 mb-4">
   {% if user_aktif %}
     <div class="flex justify-between items-baseline mb-3">
-      <h2 class="font-semibold">Teman ({{ teman.daftar | length }})</h2>
-      {% if milik_sendiri %}<a href="{{ url_for('teman.daftar') }}" class="text-sm underline">Kelola teman</a>{% endif %}
+      <h2 class="font-semibold text-white">Teman ({{ teman.daftar | length }})</h2>
+      {% if milik_sendiri %}<a href="{{ url_for('teman.daftar') }}" class="text-sm text-ungu hover:text-indigo-400 underline">Kelola teman</a>{% endif %}
     </div>
     {% if teman.bersama and not milik_sendiri %}
-      <p class="text-sm text-emerald-700 mb-2">{{ teman.bersama | length }} teman bersama:
+      <p class="text-sm text-emerald-400 mb-2">{{ teman.bersama | length }} teman bersama:
         {{ teman.bersama | map(attribute="nama") | join(", ") }}</p>
     {% endif %}
     {% if teman.daftar %}
@@ -144,24 +144,24 @@
         {% for orang in teman.daftar %}<li>{{ baris_orang(orang) }}</li>{% endfor %}
       </ul>
     {% else %}
-      <p class="text-sm text-slate-500">Belum punya teman.</p>
+      <p class="text-sm text-slate-400">Belum punya teman.</p>
     {% endif %}
   {% else %}
-    <h2 class="font-semibold mb-2">Teman</h2>
-    <p class="text-sm text-slate-500">
-      <a href="{{ url_for('auth.masuk', next=request.path) }}" class="underline">Masuk</a> untuk melihat teman dan menambahkan {{ atlet.nama }} sebagai teman.
+    <h2 class="font-semibold text-white mb-2">Teman</h2>
+    <p class="text-sm text-slate-400">
+      <a href="{{ url_for('auth.masuk', next=request.path) }}" class="text-ungu hover:text-indigo-400 underline">Masuk</a> untuk melihat teman dan menambahkan {{ atlet.nama }} sebagai teman.
     </p>
   {% endif %}
 </section>
 
 {% if milik_sendiri and lomba_kiriman %}
-<section class="bg-white border rounded p-6">
-  <h2 class="font-semibold mb-3">Lomba yang kamu kirim</h2>
+<section class="bg-kartu border border-white/10 rounded p-6">
+  <h2 class="font-semibold text-white mb-3">Lomba yang kamu kirim</h2>
   <ul class="space-y-2">
     {% for lomba in lomba_kiriman %}
-      <li class="flex flex-wrap justify-between gap-2 border-b pb-2">
-        <span><a href="{{ url_for('lomba.detail', lomba_id=lomba.id) }}" class="underline">{{ lomba.nama }}</a> <span class="text-slate-500 text-sm">· {{ lomba.tanggal_mulai | tanggal }}</span></span>
-        <span class="text-xs border rounded px-2 py-0.5">
+      <li class="flex flex-wrap justify-between gap-2 border-b border-white/10 pb-2">
+        <span><a href="{{ url_for('lomba.detail', lomba_id=lomba.id) }}" class="text-slate-200 hover:text-ungu underline">{{ lomba.nama }}</a> <span class="text-slate-400 text-sm">· {{ lomba.tanggal_mulai | tanggal }}</span></span>
+        <span class="text-xs border border-white/15 text-slate-300 rounded px-2 py-0.5">
           {% if lomba.status_persetujuan == "menunggu" %}Menunggu persetujuan admin
           {% elif lomba.status_persetujuan == "ditolak" %}Ditolak: {{ lomba.catatan_admin }}
           {% else %}Tayang{% endif %}

@@ -13,17 +13,17 @@
 
 {% block isi %}
 <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-  <h1 class="text-xl font-bold">Cari tim</h1>
+  <h1 class="text-xl font-bold text-white">Cari tim</h1>
   {% if user_aktif %}
-    <a href="{{ url_for('tim.buat') }}" class="border rounded px-3 py-1 text-sm">+ Buat tim</a>
+    <a href="{{ url_for('tim.buat') }}" class="border border-white/15 text-slate-200 hover:border-ungu rounded px-3 py-1 text-sm transition">+ Buat tim</a>
   {% endif %}
 </div>
 
-<form method="get" id="form-filter" class="bg-white border rounded p-4 mb-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+<form method="get" id="form-filter" class="bg-kartu border border-white/10 rounded p-4 mb-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
   <label class="block col-span-2 sm:col-span-3 lg:col-span-6">
-    <span class="text-xs text-slate-500">Kata kunci</span>
+    <span class="text-xs text-slate-400">Kata kunci</span>
     <input name="q" value="{{ filter_aktif.q }}" placeholder="Nama tim atau deskripsi"
-           class="mt-1 w-full border rounded px-2 py-1.5">
+           class="mt-1 w-full bg-dasar border border-white/15 text-slate-100 placeholder-slate-500 rounded px-2 py-1.5">
   </label>
   {{ pilihan("olahraga", "Olahraga / game", daftar_olahraga, filter_aktif.olahraga, id="filter-olahraga") }}
   {{ pilihan("kategori", "Kategori", daftar_kategori, filter_aktif.kategori) }}
@@ -32,18 +32,18 @@
   {{ pilihan("posisi", "Sedang mencari posisi", daftar_posisi, filter_aktif.posisi,
              teks_kosong="Semua" if daftar_posisi else "Pilih olahraga dulu") }}
   <div class="flex items-end gap-2">
-    <button type="submit" class="bg-slate-800 text-white rounded px-3 py-1.5 text-sm">Cari</button>
-    <a href="{{ url_for('tim.cari') }}" class="text-sm text-slate-500 py-1.5">Reset</a>
+    <button type="submit" class="bg-ungu hover:bg-indigo-500 text-white rounded px-3 py-1.5 text-sm transition">Cari</button>
+    <a href="{{ url_for('tim.cari') }}" class="text-sm text-slate-400 hover:text-white py-1.5 transition">Reset</a>
   </div>
 </form>
 
-<p class="text-sm text-slate-500 mb-3">{{ daftar_tim | length }} tim ditemukan</p>
+<p class="text-sm text-slate-400 mb-3">{{ daftar_tim | length }} tim ditemukan</p>
 {% if daftar_tim %}
   <div class="grid sm:grid-cols-2 gap-3">
     {% for tim in daftar_tim %}{{ kartu_tim(tim) }}{% endfor %}
   </div>
 {% else %}
-  <p class="text-slate-500">Tidak ada tim yang cocok dengan filter ini.</p>
+  <p class="text-slate-400">Tidak ada tim yang cocok dengan filter ini.</p>
 {% endif %}
 
 <script>
