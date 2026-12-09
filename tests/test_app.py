@@ -92,13 +92,17 @@ def test_daftar_lalu_lengkapi_profil():
     assert query_pengguna.ambil_pengguna_by_username(kon, "atlet_baru").role == "atlet"
     kon.close()
 
-    # Isi profil
-    respons = klien.post("/profil/edit", data={
-        "nama": "Atlet Baru", "olahraga": "Valorant", "posisi": "Duelist",
-        "level": "Mahir", "kota": "Depok", "bio": "Main tiap malam."})
-    assert respons.headers["Location"].endswith("/atlet/atlet_baru")
-    assert "Duelist · Valorant" in teks(klien.get("/atlet/atlet_baru"))
-
+    # Isi data diri (kota diketik bebas -> dirapikan)
+    respons = klien.post("/profil/edit", data={"nama": "Atlet Baru",
+                                               "kota": "  pematangsiantar ", "bio": "Main tiap malam."})
+    assert respons.headers["Location"].endswith("/profil/edit")     # belum ada olahraga
+    # Tambah DUA olahraga: e-sport memakai rank game
+    klien.post("/profil/olahraga", data={"olahraga": "Valorant", "posisi": "Duelist", "level": "Gold"})
+    klien.post("/profil/olahraga", data={"olahraga": "Futsal", "posisi": "Pivot", "level": "Pemula"})
+    halaman = teks(klien.get("/atlet/atlet_baru"))
+    assert "Valorant</strong> · Duelist · Gold" in halaman and "Futsal</strong> · Pivot" in halaman
+    assert "Pematangsiantar" in halaman
+    assert "Lengkapi profil" not in teks(klien.get("/"))
 
 def test_daftar_gagal_tampilkan_pesan():
     klien = klien_baru()
@@ -109,13 +113,15 @@ def test_daftar_gagal_tampilkan_pesan():
     assert "sudah terdaftar" in teks(respons)
 
 
-def test_posisi_harus_sesuai_olahraga():
+def test_posisi_dan_rank_harus_sesuai_olahraga():
     klien = klien_baru()
     masuk(klien, "budi")
-    respons = klien.post("/profil/edit", data={
-        "nama": "Budi", "olahraga": "Futsal", "posisi": "Jungler",
-        "level": "Menengah", "kota": "Depok", "bio": ""})
-    assert respons.status_code == 200 and "tidak ada di Futsal" in teks(respons)
+    respons = klien.post("/profil/olahraga", data={"olahraga": "Futsal", "posisi": "Jungler",
+                                                   "level": "Menengah"}, follow_redirects=True)
+    assert "tidak ada di Futsal" in teks(respons)
+    respons = klien.post("/profil/olahraga", data={"olahraga": "Valorant", "posisi": "Duelist",
+                                                   "level": "Mahir"}, follow_redirects=True)
+    assert "Rank Valorant" in teks(respons)
 
 
 def test_masuk_salah_dan_benar():
@@ -237,9 +243,20 @@ def test_google_akun_baru_pilih_username():
     assert "@siti_r" in teks(klien2.get("/"))
 
 
-def test_google_tautkan_akun_lama():
+def test_google_tidak_menautkan_otomatis():
+    """Email sama dengan akun lama -> TIDAK otomatis masuk ke akun itu."""
     _tiru_google({"google_id": "g-budi", "email": "budi@contoh.id", "nama": "Budi"})
     klien = klien_baru()
+    respons = _proses_google(klien)
+    assert respons.headers["Location"].endswith("/masuk")
+    assert "@budi" not in teks(klien.get("/"))
+
+    # Penautan hanya dari halaman Akun setelah login dengan password
+    masuk(klien, "budi")
+    klien.post("/akun/google")
+    respons = _proses_google(klien)
+    assert respons.headers["Location"].endswith("/akun")
+    klien.post("/keluar")
     _proses_google(klien)
     assert "@budi" in teks(klien.get("/"))
 
@@ -255,6 +272,13 @@ def test_google_state_salah_ditolak():
 # ---------------------------------------------------------------
 # Cari tim, halaman tim, lowongan, rekomendasi
 # ---------------------------------------------------------------
+
+def _ambil_id(sql, *parameter):
+    kon = koneksi.buka_koneksi(LOKASI_DB)
+    hasil = kon.execute(sql, parameter).fetchone()[0]
+    kon.close()
+    return hasil
+
 
 def _id_tim(nama):
     kon = koneksi.buka_koneksi(LOKASI_DB)
@@ -297,28 +321,63 @@ def test_buat_tim_butuh_profil():
 def test_kapten_kelola_tim():
     klien = klien_baru()
     masuk(klien, "yoga")                          # kapten Vortex (Valorant)
-    respons = klien.post("/tim/buat", data={"nama": "Vortex Akademi", "kota": "Depok",
-                                            "level": "Pemula", "deskripsi": "", "maks_anggota": "5"})
+    respons = klien.post("/tim/buat", data={"nama": "Vortex Akademi", "olahraga": "Valorant",
+                                            "kota": "Depok", "level": "Silver", "deskripsi": "",
+                                            "maks_anggota": "5"})
     tim_id = int(respons.headers["Location"].rsplit("/", 1)[1])
     halaman = teks(klien.get(f"/tim/{tim_id}"))
     assert "Vortex Akademi" in halaman and "Pasang lowongan" in halaman
 
-    # Anggota: atlet beda olahraga ditolak, jadwal & pertandingan tercatat
-    respons = klien.post(f"/tim/{tim_id}/anggota", data={"username": "budi"}, follow_redirects=True)
-    assert "bermain Futsal" in teks(respons)
+    # Undangan: atlet yang tidak main Valorant ditolak
+    respons = klien.post(f"/tim/{tim_id}/undang", data={"username": "budi"}, follow_redirects=True)
+    assert "belum menambahkan Valorant" in teks(respons)
+
+    # Jadwal: tambah, ubah, hapus
     klien.post(f"/tim/{tim_id}/jadwal", data={"hari": "Jumat", "jam_mulai": "20:00",
                                              "jam_selesai": "22:00", "lokasi": "Discord"})
+    jadwal_id = _ambil_id("SELECT id FROM jadwal_latihan WHERE tim_id = ?", tim_id)
+    klien.post(f"/tim/{tim_id}/jadwal/{jadwal_id}/edit", data={"hari": "Sabtu", "jam_mulai": "19:00",
+                                                              "jam_selesai": "21:00", "lokasi": "Discord"})
+    assert "Sabtu" in teks(klien.get(f"/tim/{tim_id}"))
+
+    # Pertandingan: masa depan ditolak, ubah skor, lalu hapus
     klien.post(f"/tim/{tim_id}/pertandingan", data={"lawan": "Tim Uji", "tanggal": "2026-01-05",
                                                    "skor_tim": "13", "skor_lawan": "7"})
     respons = klien.post(f"/tim/{tim_id}/pertandingan", data={"lawan": "Masa Depan", "tanggal": "2099-01-01",
                                                              "skor_tim": "1", "skor_lawan": "0"},
                          follow_redirects=True)
     assert "masa depan" in teks(respons)
-    klien.post(f"/tim/{tim_id}/lowongan", data={"posisi": "Sentinel", "level_min": "Pemula",
+    p_id = _ambil_id("SELECT id FROM pertandingan WHERE tim_id = ?", tim_id)
+    klien.post(f"/tim/{tim_id}/pertandingan/{p_id}/edit", data={"lawan": "Tim Uji", "tanggal": "2026-01-05",
+                                                               "skor_tim": "5", "skor_lawan": "13"})
+    assert "Kalah" in teks(klien.get(f"/tim/{tim_id}"))
+    klien.post(f"/tim/{tim_id}/pertandingan/{p_id}/hapus")
+    assert "Tim Uji" not in teks(klien.get(f"/tim/{tim_id}"))
+
+    # Lowongan: pasang (rank e-sport), ubah, tutup
+    klien.post(f"/tim/{tim_id}/lowongan", data={"posisi": "Sentinel", "level_min": "Silver",
                                                "jumlah": "1", "deskripsi": "Pemula boleh"})
-    halaman = teks(klien.get(f"/tim/{tim_id}"))
-    for isi in ("Jumat", "Tim Uji", "Menang", "Butuh 1 Sentinel"):
-        assert isi in halaman, isi
+    low_id = _ambil_id("SELECT id FROM lowongan WHERE tim_id = ?", tim_id)
+    klien.post(f"/lowongan/{low_id}/edit", data={"posisi": "Initiator", "level_min": "Gold",
+                                                "jumlah": "2", "deskripsi": ""})
+    assert "Butuh 2 Initiator" in teks(klien.get(f"/tim/{tim_id}"))
+    klien.post(f"/lowongan/{low_id}/tutup")
+    assert "Butuh 2 Initiator" not in teks(klien.get("/lowongan"))
+
+    # Ubah data tim; maks anggota tidak boleh < jumlah anggota
+    respons = klien.post(f"/tim/{tim_id}/edit", data={"nama": "Vortex Muda", "kota": "Bogor",
+                                                     "level": "Gold", "deskripsi": "", "maks_anggota": "0"},
+                         follow_redirects=True)
+    assert "Maks anggota" in teks(respons)
+    klien.post(f"/tim/{tim_id}/edit", data={"nama": "Vortex Muda", "kota": "Bogor", "level": "Gold",
+                                           "deskripsi": "", "maks_anggota": "6"})
+    assert "Vortex Muda" in teks(klien.get(f"/tim/{tim_id}"))
+
+    # Hapus tim butuh konfirmasi nama
+    klien.post(f"/tim/{tim_id}/hapus", data={"konfirmasi": "salah"})
+    assert klien.get(f"/tim/{tim_id}").status_code == 200
+    klien.post(f"/tim/{tim_id}/hapus", data={"konfirmasi": "Vortex Muda"})
+    assert klien.get(f"/tim/{tim_id}").status_code == 404
 
 
 def test_bukan_kapten_ditolak():
@@ -326,7 +385,9 @@ def test_bukan_kapten_ditolak():
     masuk(klien, "budi")
     tim_id = _id_tim("Garuda FC")
     assert klien.post(f"/tim/{tim_id}/jadwal", data={"hari": "Senin"}).status_code == 403
-    assert klien.post(f"/tim/{tim_id}/anggota", data={"username": "budi"}).status_code == 403
+    assert klien.post(f"/tim/{tim_id}/undang", data={"username": "ayu"}).status_code == 403
+    assert klien.get(f"/tim/{tim_id}/edit").status_code == 403
+    assert klien.post(f"/tim/{tim_id}/hapus", data={"konfirmasi": "Garuda FC"}).status_code == 403
 
 
 def test_lowongan_dan_rekomendasi():
@@ -483,6 +544,14 @@ def test_upload_bukti_dan_verifikasi_admin():
     halaman_profil = teks(klien.get("/atlet/putra"))
     pid = re.search(r"/prestasi/(\d+)/bukti", halaman_profil).group(1)
 
+    # File selain JPG/PNG/PDF ditolak
+    respons = klien.post(
+        f"/prestasi/{pid}/bukti",
+        data={"bukti": (io.BytesIO(b"bukan gambar"), "virus.exe")},
+        content_type="multipart/form-data", follow_redirects=True,
+    )
+    assert "Format file" in teks(respons)
+
     # Upload bukti PNG valid
     respons = klien.post(
         f"/prestasi/{pid}/bukti",
@@ -491,6 +560,7 @@ def test_upload_bukti_dan_verifikasi_admin():
     )
     assert respons.status_code == 302
     assert klien.get(f"/bukti/{pid}").status_code == 200
+    assert klien_baru().get(f"/bukti/{pid}").status_code == 302     # wajib login
 
     # Orang lain tidak boleh melihat bukti
     orang_lain = klien_baru()
@@ -501,24 +571,194 @@ def test_upload_bukti_dan_verifikasi_admin():
     adm = klien_baru()
     masuk(adm, "admin")
     assert adm.get(f"/bukti/{pid}").status_code == 200
+    assert "Juara 1 Kota" in teks(adm.get("/admin/"))                # muncul di antrean
+    respons = adm.post(f"/admin/prestasi/{pid}", data={"aksi": "ditolak"}, follow_redirects=True)
+    assert "alasan penolakan" in teks(respons)                      # tolak wajib pakai alasan
     adm.post(f"/admin/prestasi/{pid}", data={"aksi": "terverifikasi"})
     assert "Terverifikasi" in teks(klien.get("/atlet/putra"))
 
 
-def test_kirim_review_tim_dan_tolak_kapten():
-    klien = klien_baru()
-    masuk(klien, "putra")
-    respons = klien.post("/review/tim/1", data={
-        "bintang": "5", "komentar": "Tim solid!", "kembali": "/tim/1",
-    })
-    assert respons.status_code == 302
-    assert "Ulasan berhasil dikirim" in teks(klien.get("/tim/1"))
+# ---------------------------------------------------------------
+# Undangan, lamaran, notifikasi
+# ---------------------------------------------------------------
 
-    # Kapten (raka = kapten tim 1) ditolak menilai timnya sendiri
-    kapten = klien_baru()
-    masuk(kapten, "raka")
-    kapten.post("/review/tim/1", data={"bintang": "5", "kembali": "/tim/1"})
-    assert "Kapten tidak bisa menilai timnya sendiri" in teks(kapten.get("/tim/1"))
+def test_undangan_tim_lewat_notifikasi():
+    budi = klien_baru()
+    masuk(budi, "budi")
+    halaman = teks(budi.get("/notifikasi"))
+    assert "Garuda FC" in halaman and "badge-angka" in teks(budi.get("/"))
+    undangan_id = _ambil_id("SELECT id FROM undangan_tim WHERE user_id = "
+                            "(SELECT id FROM users WHERE username = 'budi')")
+    budi.post(f"/undangan/{undangan_id}/terima")
+    assert "Budi Santoso" in teks(klien_baru().get(f"/tim/{_id_tim('Garuda FC')}"))
+    # Undangan kedua ke anggota yang sama ditolak
+    raka = klien_baru()
+    masuk(raka, "raka")
+    respons = raka.post(f"/tim/{_id_tim('Garuda FC')}/undang", data={"username": "budi"},
+                        follow_redirects=True)
+    assert "sudah menjadi anggota" in teks(respons)
+
+
+def test_lamaran_lowongan():
+    # Ayu (Badminton) tidak bisa melamar lowongan futsal
+    ayu = klien_baru()
+    masuk(ayu, "ayu")
+    low_flank = _ambil_id("SELECT id FROM lowongan WHERE posisi = 'Flank'")
+    respons = ayu.post(f"/lowongan/{low_flank}/lamar", follow_redirects=True)
+    assert "Tambahkan Futsal" in teks(respons)
+
+    # Rizky (punya Valorant) melamar Vortex; lamaran kedua ditolak
+    rizky = klien_baru()
+    masuk(rizky, "rizky")
+    low_vortex = _ambil_id("SELECT id FROM lowongan WHERE posisi = 'Controller'")
+    rizky.post(f"/lowongan/{low_vortex}/lamar", data={"pesan": "Siap main malam"})
+    assert "Lamaran terkirim" in teks(rizky.get("/lowongan?olahraga=Valorant"))
+    respons = rizky.post(f"/lowongan/{low_vortex}/lamar", follow_redirects=True)
+    assert "sudah melamar" in teks(respons)
+
+    # Yoga (kapten Vortex) melihat pelamar & menerimanya
+    yoga = klien_baru()
+    masuk(yoga, "yoga")
+    vortex = _id_tim("Vortex")
+    assert "Siap main malam" in teks(yoga.get(f"/tim/{vortex}"))
+    lamaran_id = _ambil_id("SELECT id FROM lamaran WHERE lowongan_id = ?", low_vortex)
+    yoga.post(f"/lamaran/{lamaran_id}/terima")
+    halaman = teks(klien_baru().get(f"/tim/{vortex}"))
+    assert "Rizky Hidayat" in halaman
+    assert "diterima" in teks(rizky.get("/notifikasi"))
+
+
+# ---------------------------------------------------------------
+# Chat
+# ---------------------------------------------------------------
+
+def test_chat_hanya_dengan_teman():
+    raka = klien_baru()
+    masuk(raka, "raka")
+    assert "Sip, nanti kita coba formasi baru." in teks(raka.get("/chat/dimas"))
+    raka.post("/chat/dimas", data={"isi": "Besok jangan telat ya"})
+
+    dimas = klien_baru()
+    masuk(dimas, "dimas")
+    assert "badge-angka" in teks(dimas.get("/"))                    # pesan belum dibaca
+    data = dimas.get("/chat/dimas/baru")                             # diri sendiri -> 404
+    assert data.status_code == 404
+    baru = dimas.get("/chat/raka/baru?setelah=0").get_json()
+    assert baru[-1]["isi"] == "Besok jangan telat ya" and not baru[-1]["milik_saya"]
+
+    # Raka dan Ayu bukan teman -> tidak bisa chat
+    respons = raka.post("/chat/ayu", data={"isi": "halo"}, follow_redirects=True)
+    assert "hanya bisa dengan teman" in teks(respons)
+    assert raka.get("/chat/ayu").status_code == 302
+
+
+# ---------------------------------------------------------------
+# Akun: lupa password, ganti password, hapus akun, username
+# ---------------------------------------------------------------
+
+def test_lupa_dan_reset_password():
+    from core import kirim_email
+    terkirim = []
+    asli = kirim_email.kirim
+    kirim_email.kirim = lambda ke, subjek, isi: terkirim.append((ke, isi)) or False
+    try:
+        klien = klien_baru()
+        respons = klien.post("/lupa-password", data={"identitas": "tidak_ada"}, follow_redirects=True)
+        assert "Jika akun ditemukan" in teks(respons) and terkirim == []   # pesan sama, tidak bocor
+        klien.post("/lupa-password", data={"identitas": "ayu@contoh.id"})
+        ke, isi = terkirim[0]
+        assert ke == "ayu@contoh.id"
+        link = re.search(r"(/reset-password/\S+)", isi).group(1)
+        klien.post(link, data={"password": "barubaru123", "konfirmasi": "barubaru123"})
+        assert masuk(klien_baru(), "ayu", "barubaru123").status_code == 302
+        assert klien.get(link).headers["Location"].endswith("/lupa-password")   # sekali pakai
+    finally:
+        kirim_email.kirim = asli
+
+
+def test_ganti_password_dan_hapus_akun():
+    klien = klien_baru()
+    klien.post("/daftar", data={"nama": "Coba", "username": "coba_hapus", "email": "coba@x.id",
+                                "password": "rahasia123", "konfirmasi": "rahasia123"})
+    respons = klien.post("/akun/password", data={"password_lama": "salah999", "password_baru": "baru12345",
+                                                 "konfirmasi": "baru12345"}, follow_redirects=True)
+    assert "Password lama salah" in teks(respons)
+    klien.post("/akun/password", data={"password_lama": "rahasia123", "password_baru": "baru12345",
+                                       "konfirmasi": "baru12345"})
+    respons = klien.post("/akun/hapus", data={"konfirmasi": "rahasia123"}, follow_redirects=True)
+    assert "Password salah" in teks(respons)
+    klien.post("/akun/hapus", data={"konfirmasi": "baru12345"})
+    assert klien_baru().get("/atlet/coba_hapus").status_code == 404
+
+
+def test_username_beda_huruf_ditolak():
+    respons = klien_baru().post("/daftar", data={
+        "nama": "Palsu", "username": "RAKA", "email": "palsu@x.id",
+        "password": "rahasia123", "konfirmasi": "rahasia123"})
+    assert "sudah terdaftar" in teks(respons)
+
+
+# ---------------------------------------------------------------
+# Verifikasi prestasi, admin, ulasan, edit lomba
+# ---------------------------------------------------------------
+
+def test_admin_setujui_lomba_dan_ubah_role():
+    admin = klien_baru()
+    masuk(admin, "admin")
+    lomba_id = _ambil_id("SELECT id FROM turnamen WHERE nama = '3x3 Streetball Jakbar'")
+    admin.post(f"/admin/lomba/{lomba_id}", data={"aksi": "setujui"})
+    assert "3x3 Streetball Jakbar" in teks(klien_baru().get("/lomba"))
+    ayu_id = _ambil_id("SELECT id FROM users WHERE username = 'ayu'")
+    admin.post(f"/admin/pengguna/{ayu_id}/role", data={"role": "penyelenggara"})
+    assert _ambil_id("SELECT role FROM users WHERE id = ?", ayu_id) == "penyelenggara"
+
+
+def test_ulasan_tim_dan_penyelenggara():
+    budi = klien_baru()
+    masuk(budi, "budi")
+    phoenix = _id_tim("Phoenix Esports")
+    budi.post(f"/tim/{phoenix}/ulasan", data={"bintang": "4", "komentar": "Komunikatif"})
+    assert "Komunikatif" in teks(klien_baru().get(f"/tim/{phoenix}"))
+    respons = budi.post(f"/tim/{phoenix}/ulasan", data={"bintang": "5"}, follow_redirects=True)
+    assert "sudah pernah" in teks(respons)
+    fajar = klien_baru()
+    masuk(fajar, "fajar")
+    respons = fajar.post(f"/tim/{phoenix}/ulasan", data={"bintang": "5"}, follow_redirects=True)
+    assert "Kapten tidak bisa" in teks(respons)
+    # Penyelenggara dengan rating rendah ditandai "Hati-hati"
+    eo_id = _ambil_id("SELECT id FROM users WHERE username = 'eo_nusantara'")
+    for nama in ("dimas", "sinta"):
+        k = klien_baru()
+        masuk(k, nama)
+        k.post(f"/penyelenggara/{eo_id}/ulasan", data={"bintang": "1"})
+    lomba_ml = _ambil_id("SELECT id FROM turnamen WHERE olahraga = 'Mobile Legends'")
+    assert "Hati-hati" in teks(klien_baru().get(f"/lomba/{lomba_ml}"))
+
+
+def test_edit_dan_hapus_lomba():
+    eo = klien_baru()
+    masuk(eo, "eo_garuda")
+    lomba_id = _ambil_id("SELECT id FROM turnamen WHERE nama = 'Liga Futsal Mahasiswa Jabodetabek'")
+    halaman = teks(eo.get(f"/lomba/{lomba_id}/edit"))
+    assert "Simpan perubahan" in halaman
+    data = {"nama": "Liga Futsal Mahasiswa 2", "olahraga": "Futsal",
+            "buka_daftar": date.today().isoformat(), "tutup_daftar": "2099-01-10",
+            "tanggal_mulai": "2099-01-20", "tanggal_selesai": "2099-01-21", "lokasi": "GOR",
+            "biaya": "0", "total_hadiah": "1000000", "link_daftar": "", "deskripsi": ""}
+    eo.post(f"/lomba/{lomba_id}/edit", data=data)
+    assert "Liga Futsal Mahasiswa 2" in teks(klien_baru().get("/lomba"))
+    budi = klien_baru()
+    masuk(budi, "budi")
+    assert budi.get(f"/lomba/{lomba_id}/edit").status_code == 403
+    eo.post(f"/lomba/{lomba_id}/hapus")
+    assert klien_baru().get(f"/lomba/{lomba_id}").status_code == 404
+
+
+def test_rekomendasi_multi_olahraga():
+    budi = klien_baru()
+    masuk(budi, "budi")                    # Futsal + Mobile Legends
+    halaman = teks(budi.get("/rekomendasi"))
+    assert "Main online" in halaman        # lowongan Mobile Legends ikut direkomendasikan
 
 
 # ---------------------------------------------------------------

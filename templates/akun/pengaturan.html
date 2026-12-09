@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{#
+  Variabel: google_aktif (bool, login Google diaktifkan di .env)
+  user_aktif.punya_password() -> False untuk akun yang dibuat lewat Google
+  user_aktif.google_id        -> None jika belum terhubung ke Google
+#}
+
+{% block judul %}Akun — {{ nama_aplikasi }}{% endblock %}
+
+{% block isi %}
+<div class="max-w-lg mx-auto space-y-4">
+  <h1 class="text-xl font-bold">Pengaturan akun</h1>
+  <p class="text-sm text-slate-500">@{{ user_aktif.username }} · {{ user_aktif.email }}</p>
+
+  <section class="bg-white border rounded p-6">
+    <h2 class="font-semibold mb-3">{{ "Ganti password" if user_aktif.punya_password() else "Buat password" }}</h2>
+    {% if not user_aktif.punya_password() %}
+      <p class="text-sm text-slate-500 mb-3">Akunmu dibuat lewat Google. Buat password supaya bisa masuk dengan username juga.</p>
+    {% endif %}
+    <form method="post" action="{{ url_for('akun.ganti_password') }}" class="space-y-3">
+      {{ csrf_input() }}
+      {% if user_aktif.punya_password() %}
+        <input name="password_lama" type="password" required placeholder="Password lama" class="w-full border rounded px-3 py-2">
+      {% endif %}
+      <input name="password_baru" type="password" required minlength="8" placeholder="Password baru" class="w-full border rounded px-3 py-2">
+      <input name="konfirmasi" type="password" required placeholder="Ulangi password baru" class="w-full border rounded px-3 py-2">
+      <button class="bg-slate-800 text-white rounded px-4 py-2">Simpan password</button>
+    </form>
+  </section>
+
+  <section class="bg-white border rounded p-6">
+    <h2 class="font-semibold mb-3">Akun Google</h2>
+    {% if user_aktif.google_id %}
+      <p class="text-sm mb-3">✓ Terhubung. Kamu bisa masuk dengan tombol "Masuk dengan Google".</p>
+      <form method="post" action="{{ url_for('akun.putuskan_google') }}">
+        {{ csrf_input() }}<button class="border rounded px-3 py-1 text-sm">Putuskan Google</button>
+      </form>
+    {% elif google_aktif %}
+      <p class="text-sm text-slate-500 mb-3">Hubungkan supaya bisa masuk dengan satu klik.</p>
+      <form method="post" action="{{ url_for('akun.hubungkan_google') }}">
+        {{ csrf_input() }}<button class="border rounded px-3 py-1 text-sm">Hubungkan akun Google</button>
+      </form>
+    {% else %}
+      <p class="text-sm text-slate-500">Login Google belum diaktifkan di web ini.</p>
+    {% endif %}
+  </section>
+
+  <section class="bg-white border border-red-200 rounded p-6">
+    <h2 class="font-semibold text-red-700 mb-1">Hapus akun</h2>
+    <p class="text-sm text-slate-500 mb-3">Profil, prestasi, chat, pertemanan, dan lomba kirimanmu ikut terhapus permanen. Jika kamu kapten tim yang masih punya anggota, serahkan jabatan kapten dulu.</p>
+    <form method="post" action="{{ url_for('akun.hapus') }}" class="flex flex-wrap gap-2"
+          onsubmit="return confirm('Yakin menghapus akun secara permanen?')">
+      {{ csrf_input() }}
+      {% if user_aktif.punya_password() %}
+        <input name="konfirmasi" type="password" required placeholder="Password untuk konfirmasi" class="flex-1 border rounded px-3 py-2">
+      {% else %}
+        <input name="konfirmasi" required placeholder="Ketik username: {{ user_aktif.username }}" class="flex-1 border rounded px-3 py-2">
+      {% endif %}
+      <button class="bg-red-600 text-white rounded px-4 py-2">Hapus akun</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

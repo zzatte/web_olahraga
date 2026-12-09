@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_komponen.html" import ringkasan_rating %}
+{% from "_komponen.html" import ringkasan_rating, daftar_ulasan, form_ulasan, grafik_bintang, label_kepercayaan with context %}
 
 {#
   Variabel dari route lomba.detail:
@@ -9,6 +9,8 @@
   - penyelenggara : objek Pengguna/Atlet pengirim lomba
   - rating        : dict ringkasan rating penyelenggara
   - tombol_daftar_aktif : bool, True jika tombol "Daftar sekarang" boleh aktif
+  - ulasan        : list tuple (review, penulis) untuk penyelenggara
+  - boleh_kelola  : bool, True untuk pengirim lomba & admin (tombol Ubah/Hapus)
 
   Filter yang berguna: lomba | status_lomba, lomba | countdown
 #}
@@ -32,7 +34,16 @@
       <h1 class="text-2xl font-bold">{{ lomba.nama }}</h1>
       <p class="text-slate-500">{{ lomba.olahraga }} ({{ lomba.kategori }})</p>
     </div>
-    <span class="text-sm border rounded px-2 py-0.5 h-fit">{{ lomba | status_lomba }}</span>
+    <div class="flex gap-2 items-start">
+      <span class="text-sm border rounded px-2 py-0.5">{{ lomba | status_lomba }}</span>
+      {% if boleh_kelola %}
+        <a href="{{ url_for('lomba.edit', lomba_id=lomba.id) }}" class="text-sm border rounded px-2 py-0.5">Ubah</a>
+        <form method="post" action="{{ url_for('lomba.hapus', lomba_id=lomba.id) }}"
+              onsubmit="return confirm('Hapus lomba ini?')">
+          {{ csrf_input() }}<button class="text-sm text-red-600 underline">Hapus</button>
+        </form>
+      {% endif %}
+    </div>
   </div>
 
   <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 mt-5 text-sm">
@@ -48,7 +59,7 @@
            {% if penyelenggara.punya_profil() %}
              <a href="{{ url_for('profil.publik', username=penyelenggara.username) }}" class="underline">{{ penyelenggara.nama }}</a>
            {% else %}{{ penyelenggara.nama }}{% endif %}
-           <div>{{ ringkasan_rating(rating) }}</div>
+           <div>{{ ringkasan_rating(rating) }} {{ label_kepercayaan(rating) }}</div>
          </dd></div>
   </dl>
 
@@ -64,25 +75,17 @@
     {% endif %}
   </div>
 
-  {% if user_aktif and user_aktif.id != lomba.penyelenggara_id %}
-    <div class="mt-6 pt-5 border-t">
-      <h2 class="font-semibold text-sm mb-2">Beri Ulasan Penyelenggara</h2>
-      <form method="post" action="{{ url_for('review.kirim', target_jenis='penyelenggara', target_id=lomba.penyelenggara_id) }}" class="grid sm:grid-cols-4 gap-2">
-        {{ csrf_input() }}
-        <input type="hidden" name="kembali" value="{{ url_for('lomba.detail', turnamen_id=lomba.id) }}">
-        <select name="bintang" required class="border rounded px-2 py-1.5 text-sm">
-          <option value="5">★★★★★ (5)</option>
-          <option value="4">★★★★☆ (4)</option>
-          <option value="3">★★★☆☆ (3)</option>
-          <option value="2">★★☆☆☆ (2)</option>
-          <option value="1">★☆☆☆☆ (1)</option>
-        </select>
-        <input name="komentar" placeholder="Komentar untuk penyelenggara (opsional)" class="sm:col-span-2 border rounded px-3 py-1.5 text-sm">
-        <button type="submit" class="bg-utama text-white rounded px-3 py-1.5 text-sm font-medium">Kirim ulasan</button>
-      </form>
-    </div>
-  {% endif %}
 </article>
+
+<section class="bg-white border rounded p-6 mt-4">
+  <h2 class="font-semibold">Ulasan untuk penyelenggara: {{ penyelenggara.nama }}</h2>
+  <p class="text-sm text-slate-500">Bantu peserta lain menghindari lomba abal-abal.</p>
+  {{ grafik_bintang(rating) }}
+  {% if user_aktif and user_aktif.id != penyelenggara.id %}
+    {{ form_ulasan(url_for('review.ulasan_penyelenggara', user_id=penyelenggara.id), url_for('lomba.detail', lomba_id=lomba.id)) }}
+  {% endif %}
+  {{ daftar_ulasan(ulasan) }}
+</section>
 
 <a href="{{ url_for('lomba.daftar') }}" class="inline-block mt-4 text-sm underline">← Semua lomba</a>
 {% endblock %}

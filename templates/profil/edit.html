@@ -1,103 +1,112 @@
 {% extends "base.html" %}
+{% from "_komponen.html" import pilihan with context %}
 
 {#
   Variabel dari route profil.edit:
-  - isi_form            : dict {"nama","olahraga","posisi","level","kota","bio"}
-  - profil_baru         : bool, True jika user belum pernah mengisi profil
-  - posisi_per_olahraga : dict {"Futsal": ["Kiper", ...], ...}
-  - daftar_level        : list ["Pemula", "Menengah", "Mahir", "Pro"]
-  - daftar_kota         : list nama kota
+  - isi_form      : dict {"nama", "kota", "bio"}
+  - profil_baru   : bool, True jika profil belum lengkap (belum ada kota atau olahraga)
+  - daftar_profil : list objek ProfilOlahraga (olahraga, posisi, level, utama)
+  - profil_json   : list dict {"olahraga","posisi","level"} untuk JavaScript
+  - data_olahraga : dict {"Futsal": {"posisi": [...], "level": [...]}, ...}
+  - saran_kota    : list nama kota untuk isian otomatis (user boleh mengetik kota lain)
 
-  Nama input yang dibaca route: nama, olahraga, posisi, level, kota, bio
+  Form 1 (POST profil.edit)             : nama, kota, bio
+  Form 2 (POST profil.simpan_olahraga)  : olahraga, posisi, level
+  Hapus / jadikan utama                 : input tersembunyi "olahraga"
 #}
 
 {% block judul %}{{ "Lengkapi profil" if profil_baru else "Edit profil" }} — {{ nama_aplikasi }}{% endblock %}
 
 {% block isi %}
-<div class="max-w-lg mx-auto bg-white border rounded p-6">
-  <h1 class="text-xl font-bold mb-1">{{ "Lengkapi profilmu" if profil_baru else "Edit profil" }}</h1>
-  <p class="text-sm text-slate-500 mb-4">
-    Profil dipakai untuk mencarikan tim yang cocok untukmu.
-    {% if profil_baru %}Boleh dilewati dulu, tapi rekomendasi tim belum bisa muncul.{% endif %}
-  </p>
+<div class="max-w-2xl mx-auto space-y-4">
+  <h1 class="text-xl font-bold">{{ "Lengkapi profilmu" if profil_baru else "Edit profil" }}</h1>
+  {% if profil_baru %}
+    <p class="text-sm text-slate-500">
+      Isi kotamu lalu tambahkan minimal satu olahraga. Boleh dilewati dulu, tapi rekomendasi tim belum bisa muncul.
+      <a href="{{ url_for('beranda') }}" class="underline">Lewati dulu</a>
+    </p>
+  {% endif %}
 
-  <form method="post" class="space-y-3">
-    {{ csrf_input() }}
-    <label class="block">
-      <span class="text-sm">Nama</span>
-      <input name="nama" value="{{ isi_form.nama }}" required
-             class="mt-1 w-full border rounded px-3 py-2">
-    </label>
-
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+  <section class="bg-white border rounded p-6">
+    <h2 class="font-semibold mb-3">1. Data diri</h2>
+    <form method="post" class="space-y-3">
+      {{ csrf_input() }}
       <label class="block">
-        <span class="text-sm">Olahraga / game</span>
-        <select name="olahraga" id="pilih-olahraga" required class="mt-1 w-full border rounded px-3 py-2">
-          <option value="">— pilih —</option>
-          {% for olahraga in posisi_per_olahraga %}
-            <option value="{{ olahraga }}" {% if olahraga == isi_form.olahraga %}selected{% endif %}>{{ olahraga }}</option>
-          {% endfor %}
-        </select>
-      </label>
-      <label class="block">
-        <span class="text-sm">Posisi / role</span>
-        <select name="posisi" id="pilih-posisi" required class="mt-1 w-full border rounded px-3 py-2"
-                data-terpilih="{{ isi_form.posisi }}">
-          <option value="">— pilih olahraga dulu —</option>
-        </select>
-      </label>
-      <label class="block">
-        <span class="text-sm">Level</span>
-        <select name="level" required class="mt-1 w-full border rounded px-3 py-2">
-          <option value="">— pilih —</option>
-          {% for level in daftar_level %}
-            <option value="{{ level }}" {% if level == isi_form.level %}selected{% endif %}>{{ level }}</option>
-          {% endfor %}
-        </select>
+        <span class="text-sm">Nama</span>
+        <input name="nama" value="{{ isi_form.nama }}" required class="mt-1 w-full border rounded px-3 py-2">
       </label>
       <label class="block">
         <span class="text-sm">Kota</span>
-        <select name="kota" required class="mt-1 w-full border rounded px-3 py-2">
-          <option value="">— pilih —</option>
-          {% for kota in daftar_kota %}
-            <option value="{{ kota }}" {% if kota == isi_form.kota %}selected{% endif %}>{{ kota }}</option>
-          {% endfor %}
-        </select>
+        <input name="kota" value="{{ isi_form.kota }}" list="saran-kota" required maxlength="40"
+               placeholder="Ketik kotamu" class="mt-1 w-full border rounded px-3 py-2">
+        <datalist id="saran-kota">{% for k in saran_kota %}<option value="{{ k }}">{% endfor %}</datalist>
       </label>
-    </div>
+      <label class="block">
+        <span class="text-sm">Bio singkat</span>
+        <textarea name="bio" rows="3" maxlength="300" class="mt-1 w-full border rounded px-3 py-2">{{ isi_form.bio }}</textarea>
+      </label>
+      <button type="submit" class="bg-slate-800 text-white rounded px-4 py-2">Simpan data diri</button>
+    </form>
+  </section>
 
-    <label class="block">
-      <span class="text-sm">Bio singkat</span>
-      <textarea name="bio" rows="3" maxlength="300"
-                class="mt-1 w-full border rounded px-3 py-2">{{ isi_form.bio }}</textarea>
-    </label>
+  <section class="bg-white border rounded p-6">
+    <h2 class="font-semibold mb-1">2. Olahraga yang kamu mainkan</h2>
+    <p class="text-sm text-slate-500 mb-3">Boleh lebih dari satu, misalnya Futsal dan Mobile Legends. Olahraga utama tampil paling depan di profilmu.</p>
 
-    <div class="flex gap-3">
-      <button type="submit" class="bg-slate-800 text-white rounded px-4 py-2">Simpan</button>
-      {% if profil_baru %}
-        <a href="{{ url_for('beranda') }}" class="px-4 py-2 text-slate-500">Lewati dulu</a>
-      {% endif %}
-    </div>
-  </form>
+    {% if daftar_profil %}
+      <ul class="space-y-2 mb-4">
+        {% for p in daftar_profil %}
+          <li class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
+            <span>
+              <strong>{{ p.olahraga }}</strong> · {{ p.posisi }} · {{ p.level }}
+              {% if p.utama %}<span class="text-xs border rounded px-1.5 ml-1">Utama</span>{% endif %}
+            </span>
+            <span class="flex gap-3 text-xs">
+              {% if not p.utama %}
+                <form method="post" action="{{ url_for('profil.olahraga_utama') }}">
+                  {{ csrf_input() }}<input type="hidden" name="olahraga" value="{{ p.olahraga }}">
+                  <button class="underline">Jadikan utama</button>
+                </form>
+              {% endif %}
+              <form method="post" action="{{ url_for('profil.hapus_olahraga') }}">
+                {{ csrf_input() }}<input type="hidden" name="olahraga" value="{{ p.olahraga }}">
+                <button class="underline text-red-600">Hapus</button>
+              </form>
+            </span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+
+    <form method="post" action="{{ url_for('profil.simpan_olahraga') }}" class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+      {{ csrf_input() }}
+      {{ pilihan("olahraga", "Olahraga / game", data_olahraga.keys(), teks_kosong="— pilih —", wajib=true, id="pilih-olahraga") }}
+      {{ pilihan("posisi", "Posisi / role", [], teks_kosong="— pilih olahraga —", wajib=true, id="pilih-posisi") }}
+      {{ pilihan("level", "Level / rank", [], teks_kosong="— pilih olahraga —", wajib=true, id="pilih-level") }}
+      <button type="submit" class="border rounded px-3 py-2 text-sm">Tambah / perbarui</button>
+    </form>
+    <p class="text-xs text-slate-400 mt-2">Memilih olahraga yang sudah ada akan memperbarui posisi dan level-nya.</p>
+  </section>
 </div>
 
 <script>
-  // Dropdown posisi berubah mengikuti olahraga yang dipilih.
+  // Dropdown posisi & level/rank berubah mengikuti olahraga yang dipilih.
   // Data diambil dari Python (konstanta.OLAHRAGA) lewat filter tojson.
-  const POSISI = {{ posisi_per_olahraga | tojson }};
+  const DATA = {{ data_olahraga | tojson }};
+  const PROFIL = {{ profil_json | tojson }};
   const pilihOlahraga = document.getElementById("pilih-olahraga");
-  const pilihPosisi = document.getElementById("pilih-posisi");
 
-  function isiPosisi() {
-    const terpilih = pilihPosisi.value || pilihPosisi.dataset.terpilih;
-    const daftar = POSISI[pilihOlahraga.value] || [];
-    pilihPosisi.innerHTML = '<option value="">— pilih —</option>';
-    for (const posisi of daftar) {
-      const opsi = new Option(posisi, posisi, false, posisi === terpilih);
-      pilihPosisi.add(opsi);
-    }
+  function isi(idSelect, daftar, terpilih) {
+    const el = document.getElementById(idSelect);
+    el.innerHTML = '<option value="">— pilih —</option>';
+    for (const nilai of daftar) el.add(new Option(nilai, nilai, false, nilai === terpilih));
   }
-  pilihOlahraga.addEventListener("change", isiPosisi);
-  isiPosisi();
+  pilihOlahraga.addEventListener("change", function () {
+    const data = DATA[this.value] || {posisi: [], level: []};
+    // Jika olahraga sudah ada di profil, pilih posisi & level yang tersimpan
+    const lama = PROFIL.find(p => p.olahraga === this.value) || {};
+    isi("pilih-posisi", data.posisi, lama.posisi);
+    isi("pilih-level", data.level, lama.level);
+  });
 </script>
 {% endblock %}

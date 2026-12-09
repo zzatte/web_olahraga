@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_komponen.html" import tombol_teman, baris_orang %}
+{% from "_komponen.html" import tombol_teman, baris_orang with context %}
 
 {#
   Variabel dari route teman.daftar:
@@ -42,7 +42,10 @@
           {% for orang in daftar_teman %}
             <li class="flex flex-wrap items-center justify-between gap-2">
               {{ baris_orang(orang) }}
-              {{ tombol_teman(orang, "teman", kembali) }}
+              <div class="flex gap-2 items-center">
+                <a href="{{ url_for('chat.percakapan', username=orang.username) }}" class="text-sm border rounded px-3 py-1">Chat</a>
+                {{ tombol_teman(orang, "teman", kembali) }}
+              </div>
             </li>
           {% endfor %}
         </ul>

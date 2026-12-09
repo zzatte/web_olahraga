@@ -167,6 +167,76 @@ def test_data_contoh_pertemanan():
     assert saran[0][0].username == "raka" and "1 teman bersama" in saran[0][2]
 
 
+def test_migrasi_profil_lama_satu_olahraga():
+    """Database versi sebelumnya (profil_atlet berisi olahraga) dipindahkan
+    ke tabel baru, dan level umum e-sport diubah menjadi rank."""
+    kon = koneksi.buka_koneksi(":memory:")
+    kon.executescript("""
+        CREATE TABLE users (id INTEGER PRIMARY KEY, username TEXT, email TEXT, nama TEXT,
+                            password_hash TEXT, role TEXT, dibuat TEXT);
+        CREATE TABLE profil_atlet (user_id INTEGER PRIMARY KEY, olahraga TEXT, posisi TEXT,
+                                   level TEXT, kota TEXT, bio TEXT);
+        INSERT INTO users VALUES (1, 'lama', 'l@x.id', 'Lama', 'x', 'atlet', '2026-01-01');
+        INSERT INTO profil_atlet VALUES (1, 'Mobile Legends', 'Roamer', 'Pro', 'Depok', '');
+    """)
+    koneksi.inisialisasi(kon)
+    atlet = query_pengguna.ambil_pengguna(kon, 1)
+    assert atlet.punya_profil() and atlet.kota == "Depok"
+    assert atlet.profil_untuk("Mobile Legends").level == "Mythical Glory"
+
+
+def test_username_tidak_membedakan_huruf_besar():
+    kon, id_user = db_contoh()
+    try:
+        query_pengguna.daftar_akun(kon, "BUDI", "lain@x.id", "Palsu", "abc12345", "abc12345")
+        assert False, "username kembar beda huruf seharusnya ditolak"
+    except ValueError:
+        pass
+    assert query_pengguna.login(kon, "BuDi", PASSWORD_DEMO).id == id_user["budi"]
+
+
+def test_undangan_dan_lamaran():
+    from database import query_keanggotaan, query_tim
+    kon, id_user = db_contoh()
+    garuda = query_tim.ambil_tim(kon, 1)
+    # Budi diundang Raka (seed) -> belum anggota sampai menerima
+    assert not garuda.punya_anggota(id_user["budi"])
+    (undangan, tim), = query_keanggotaan.undangan_untuk_user(kon, id_user["budi"])
+    query_keanggotaan.jawab_undangan(kon, undangan.id, id_user["budi"], terima=True)
+    assert query_tim.ambil_tim(kon, garuda.id).punya_anggota(id_user["budi"])
+
+    # Nadia melamar Phoenix (seed); Fajar menerima -> anggota & lowongan tertutup
+    (lamaran, pelamar, low), = query_keanggotaan.lamaran_masuk(kon, id_user["fajar"])
+    assert pelamar.username == "nadia"
+    try:
+        query_keanggotaan.putuskan_lamaran(kon, lamaran.id, id_user["rizky"], True)   # bukan kapten
+        assert False
+    except ValueError:
+        pass
+    query_keanggotaan.putuskan_lamaran(kon, lamaran.id, id_user["fajar"], True)
+    assert query_tim.ambil_tim(kon, low.tim.id).punya_anggota(id_user["nadia"])
+    assert not query_tim.ambil_lowongan(kon, low.id).masih_dibuka()
+
+
+def test_hapus_akun():
+    from database import query_chat
+    kon, id_user = db_contoh()
+    # Kapten yang timnya masih punya anggota tidak bisa langsung menghapus akun
+    try:
+        query_pengguna.hapus_akun(kon, id_user["raka"], PASSWORD_DEMO)
+        assert False
+    except ValueError as e:
+        assert "kapten" in str(e)
+    # Kevin: lomba kirimannya ikut terhapus
+    query_pengguna.hapus_akun(kon, id_user["kevin"], PASSWORD_DEMO)
+    assert query_pengguna.ambil_pengguna(kon, id_user["kevin"]) is None
+    assert all(t.penyelenggara_id != id_user["kevin"]
+               for t in query_turnamen.semua_turnamen(kon, hanya_disetujui=False))
+    # Dimas: chat-nya ikut terhapus
+    query_pengguna.hapus_akun(kon, id_user["dimas"], PASSWORD_DEMO)
+    assert query_chat.percakapan(kon, id_user["raka"], id_user["dimas"]) == []
+
+
 if __name__ == "__main__":
     print("Menjalankan tes database/ ...\n")
     raise SystemExit(1 if jalankan_semua(globals()) else 0)

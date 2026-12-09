@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{# Variabel: tim (objek Tim), pertandingan (objek Pertandingan).
+   Nama input: lawan, tanggal, skor_tim, skor_lawan, kompetisi #}
+
+{% block judul %}Ubah pertandingan — {{ tim.nama }}{% endblock %}
+
+{% block isi %}
+<div class="max-w-md mx-auto bg-white border rounded p-6">
+  <h1 class="text-xl font-bold mb-4">Ubah hasil pertandingan</h1>
+  <form method="post" class="grid grid-cols-2 gap-3">
+    {{ csrf_input() }}
+    <label class="block col-span-2"><span class="text-xs text-slate-500">Lawan</span>
+      <input name="lawan" value="{{ pertandingan.lawan }}" required class="mt-1 w-full border rounded px-2 py-1.5"></label>
+    <label class="block col-span-2"><span class="text-xs text-slate-500">Tanggal</span>
+      <input name="tanggal" type="date" value="{{ pertandingan.tanggal.isoformat() }}" required class="mt-1 w-full border rounded px-2 py-1.5"></label>
+    <label class="block"><span class="text-xs text-slate-500">Skor {{ tim.nama }}</span>
+      <input name="skor_tim" type="number" min="0" value="{{ pertandingan.skor_tim }}" required class="mt-1 w-full border rounded px-2 py-1.5"></label>
+    <label class="block"><span class="text-xs text-slate-500">Skor lawan</span>
+      <input name="skor_lawan" type="number" min="0" value="{{ pertandingan.skor_lawan }}" required class="mt-1 w-full border rounded px-2 py-1.5"></label>
+    <label class="block col-span-2"><span class="text-xs text-slate-500">Kompetisi (opsional)</span>
+      <input name="kompetisi" value="{{ pertandingan.kompetisi }}" class="mt-1 w-full border rounded px-2 py-1.5"></label>
+    <div class="col-span-2 flex gap-3">
+      <button class="bg-slate-800 text-white rounded px-4 py-2">Simpan</button>
+      <a href="{{ url_for('tim.detail', tim_id=tim.id) }}" class="px-4 py-2 text-slate-500">Batal</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

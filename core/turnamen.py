@@ -6,7 +6,8 @@ Fitur yang ditangani:
 - Menambahkan lomba: validasi tanggal registrasi, tanggal pelaksanaan,
   biaya pendaftaran, dan total hadiah
 
-Semua fungsi menerima parameter `hari_ini` (default: tanggal hari ini).
+Semua fungsi menerima parameter `hari_ini` (default: tanggal hari ini
+dalam WIB, lihat core/waktu.py).
 Tujuannya supaya bisa dites dengan tanggal tertentu.
 
 Konsep DDP 1:
@@ -19,6 +20,7 @@ Konsep DDP 1:
 from datetime import date, datetime
 
 import config
+from core import waktu
 
 
 def parse_tanggal(teks, nama_field="Tanggal"):
@@ -38,7 +40,7 @@ def sisa_hari(tanggal_target, hari_ini=None):
     Pengurangan dua objek date menghasilkan timedelta; .days mengambil
     jumlah harinya. Bisa negatif jika tanggal sudah lewat.
     """
-    hari_ini = hari_ini or date.today()
+    hari_ini = hari_ini or waktu.hari_ini()
     return (tanggal_target - hari_ini).days
 
 
@@ -47,7 +49,7 @@ def status_pendaftaran(turnamen, hari_ini=None):
     "Belum dibuka", "Dibuka", "Segera ditutup", "Ditutup",
     "Berlangsung", "Selesai"
     """
-    hari_ini = hari_ini or date.today()
+    hari_ini = hari_ini or waktu.hari_ini()
 
     # Urutan pengecekan penting: dari yang paling akhir dulu
     if hari_ini > turnamen.tanggal_selesai:
@@ -102,7 +104,7 @@ def validasi_turnamen(buka_daftar, tutup_daftar, tanggal_mulai,
     Mengembalikan list error. List kosong = valid.
     (Semua tanggal sudah berupa objek date; pakai parse_tanggal dulu.)
     """
-    hari_ini = hari_ini or date.today()
+    hari_ini = hari_ini or waktu.hari_ini()
     errors = []
 
     if tutup_daftar < buka_daftar:

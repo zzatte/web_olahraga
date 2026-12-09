@@ -1,12 +1,14 @@
 {% extends "base.html" %}
-{% from "_komponen.html" import kartu_tim, pilihan %}
+{% from "_komponen.html" import kartu_tim, pilihan with context %}
 
 {#
   Variabel dari route tim.cari:
   - daftar_tim   : list objek Tim hasil filter
   - filter_aktif : dict {"q","olahraga","kategori","kota","level","posisi"}
-  - daftar_olahraga, daftar_kategori, daftar_kota, daftar_level : list untuk dropdown
-  - daftar_posisi : list posisi (kosong jika olahraga belum dipilih)
+  - daftar_olahraga, daftar_kategori : list untuk dropdown
+  - saran_kota    : list kota untuk isian otomatis (kota boleh diketik bebas)
+  - daftar_posisi, daftar_level : posisi & level/rank olahraga terpilih
+                    (kosong jika olahraga belum dipilih)
 #}
 
 {% block judul %}Cari tim — {{ nama_aplikasi }}{% endblock %}
@@ -27,8 +29,13 @@
   </label>
   {{ pilihan("olahraga", "Olahraga / game", daftar_olahraga, filter_aktif.olahraga, id="filter-olahraga") }}
   {{ pilihan("kategori", "Kategori", daftar_kategori, filter_aktif.kategori) }}
-  {{ pilihan("kota", "Kota", daftar_kota, filter_aktif.kota) }}
-  {{ pilihan("level", "Level minimal", daftar_level, filter_aktif.level) }}
+  <label class="block">
+    <span class="text-xs text-slate-500">Kota</span>
+    <input name="kota" value="{{ filter_aktif.kota }}" list="saran-kota" placeholder="Semua" class="mt-1 w-full border rounded px-2 py-1.5">
+    <datalist id="saran-kota">{% for k in saran_kota %}<option value="{{ k }}">{% endfor %}</datalist>
+  </label>
+  {{ pilihan("level", "Level / rank minimal", daftar_level, filter_aktif.level,
+             teks_kosong="Semua" if daftar_level else "Pilih olahraga dulu") }}
   {{ pilihan("posisi", "Sedang mencari posisi", daftar_posisi, filter_aktif.posisi,
              teks_kosong="Semua" if daftar_posisi else "Pilih olahraga dulu") }}
   <div class="flex items-end gap-2">
@@ -50,6 +57,7 @@
   // Pilih olahraga -> langsung cari, supaya daftar posisi ikut diperbarui
   document.getElementById("filter-olahraga").addEventListener("change", function () {
     document.querySelector("select[name=posisi]").value = "";
+    document.querySelector("select[name=level]").value = "";
     document.getElementById("form-filter").submit();
   });
 </script>

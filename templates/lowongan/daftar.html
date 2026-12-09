@@ -1,13 +1,14 @@
 {% extends "base.html" %}
-{% from "_komponen.html" import kartu_lowongan, pilihan %}
+{% from "_komponen.html" import kartu_lowongan, pilihan with context %}
 
 {#
   Variabel dari route lowongan.daftar:
   - daftar_lowongan : list objek Lowongan yang masih dibuka (hasil filter)
   - skor            : dict {id_lowongan: skor 0-100}, kosong jika user belum
                       login atau belum punya profil
+  - status_lamaran  : dict {id_lowongan: "menunggu"/"diterima"/"ditolak"} milik user
   - filter_aktif    : dict {"olahraga","kategori","kota","level","posisi"}
-  - daftar_olahraga, daftar_kategori, daftar_kota, daftar_level, daftar_posisi
+  - daftar_olahraga, daftar_kategori, saran_kota, daftar_level, daftar_posisi
 #}
 
 {% block judul %}Lowongan pemain — {{ nama_aplikasi }}{% endblock %}
@@ -23,10 +24,15 @@
 <form method="get" id="form-filter" class="bg-white border rounded p-4 mb-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
   {{ pilihan("olahraga", "Olahraga / game", daftar_olahraga, filter_aktif.olahraga, id="filter-olahraga") }}
   {{ pilihan("kategori", "Kategori", daftar_kategori, filter_aktif.kategori) }}
-  {{ pilihan("kota", "Kota tim", daftar_kota, filter_aktif.kota) }}
+  <label class="block">
+    <span class="text-xs text-slate-500">Kota tim</span>
+    <input name="kota" value="{{ filter_aktif.kota }}" list="saran-kota" placeholder="Semua" class="mt-1 w-full border rounded px-2 py-1.5">
+    <datalist id="saran-kota">{% for k in saran_kota %}<option value="{{ k }}">{% endfor %}</datalist>
+  </label>
   {{ pilihan("posisi", "Posisi", daftar_posisi, filter_aktif.posisi,
              teks_kosong="Semua" if daftar_posisi else "Pilih olahraga dulu") }}
-  {{ pilihan("level", "Level saya", daftar_level, filter_aktif.level) }}
+  {{ pilihan("level", "Level / rank saya", daftar_level, filter_aktif.level,
+             teks_kosong="Semua" if daftar_level else "Pilih olahraga dulu") }}
   <div class="flex items-end gap-2">
     <button type="submit" class="bg-slate-800 text-white rounded px-3 py-1.5 text-sm">Cari</button>
     <a href="{{ url_for('lowongan.daftar') }}" class="text-sm text-slate-500 py-1.5">Reset</a>
@@ -37,7 +43,7 @@
 <p class="text-sm text-slate-500 mb-3">{{ daftar_lowongan | length }} lowongan</p>
 {% if daftar_lowongan %}
   <div class="grid sm:grid-cols-2 gap-3">
-    {% for low in daftar_lowongan %}{{ kartu_lowongan(low, skor.get(low.id)) }}{% endfor %}
+    {% for low in daftar_lowongan %}{{ kartu_lowongan(low, skor.get(low.id), status_lamaran=status_lamaran.get(low.id), kembali=request.full_path) }}{% endfor %}
   </div>
 {% else %}
   <p class="text-slate-500">Tidak ada lowongan yang cocok dengan filter ini.</p>
@@ -46,6 +52,7 @@
 <script>
   document.getElementById("filter-olahraga").addEventListener("change", function () {
     document.querySelector("select[name=posisi]").value = "";
+    document.querySelector("select[name=level]").value = "";
     document.getElementById("form-filter").submit();
   });
 </script>

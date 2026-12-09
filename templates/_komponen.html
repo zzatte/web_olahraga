@@ -1,18 +1,20 @@
 {#
   _komponen.html — Potongan tampilan yang dipakai berulang (macro Jinja).
   Cara memakai di template lain:
-      {% from "_komponen.html" import kartu_tim, kartu_lowongan, kartu_lomba, pilihan %}
+      {% from "_komponen.html" import kartu_tim, kartu_lowongan, kartu_lomba, pilihan with context %}
       {{ kartu_tim(tim) }}
 
   Anggota B: cukup ubah desain di file ini, semua halaman ikut berubah.
+  Tema: gelap (dasar #050508, kartu #14141C, aksen ungu #9B5CFF).
+
 #}
 
 {# Dropdown untuk form filter / form isian #}
 {% macro pilihan(nama, label, daftar, terpilih="", teks_kosong="Semua", wajib=false, id="") %}
   <label class="block">
-    <span class="text-xs text-slate-500">{{ label }}</span>
+    <span class="text-xs text-slate-400">{{ label }}</span>
     <select name="{{ nama }}" {% if id %}id="{{ id }}"{% endif %} {% if wajib %}required{% endif %}
-            class="mt-1 w-full border rounded px-2 py-1.5 bg-white">
+            class="mt-1 w-full border border-white/15 rounded px-2 py-1.5 bg-kartu text-slate-100 focus:border-ungu focus:outline-none">
       <option value="">{{ teks_kosong }}</option>
       {% for item in daftar %}
         <option value="{{ item }}" {% if item == terpilih %}selected{% endif %}>{{ item }}</option>
@@ -23,54 +25,88 @@
 
 {# Kartu tim — objek Tim #}
 {% macro kartu_tim(tim) %}
-  <a href="{{ url_for('tim.detail', tim_id=tim.id) }}" class="block bg-white border rounded p-4 hover:border-slate-400">
+  <a href="{{ url_for('tim.detail', tim_id=tim.id) }}" class="block bg-kartu border border-white/10 rounded-xl p-4 hover:border-ungu transition">
     <div class="flex justify-between gap-2">
-      <h3 class="font-semibold">{{ tim.nama }}</h3>
-      <span class="text-xs border rounded px-2 py-0.5 h-fit">{{ tim.kategori }}</span>
+      <h3 class="font-semibold text-white">{{ tim.nama }}</h3>
+      <span class="text-xs text-slate-300 border border-white/20 rounded px-2 py-0.5 h-fit">{{ tim.kategori }}</span>
     </div>
-    <p class="text-sm text-slate-500">{{ tim.olahraga }} · {{ tim.kota }} · {{ tim.level }}</p>
-    <p class="text-sm mt-1">{{ tim.anggota | length }}/{{ tim.maks_anggota }} anggota</p>
+    <p class="text-sm text-slate-400">{{ tim.olahraga }} · {{ tim.kota }} · {{ tim.level }}</p>
+    <p class="text-sm text-slate-300 mt-1">{{ tim.anggota | length }}/{{ tim.maks_anggota }} anggota</p>
   </a>
 {% endmacro %}
 
-{# Kartu lowongan — objek Lowongan; skor (opsional) = skor kecocokan 0-100 #}
-{% macro kartu_lowongan(low, skor=none, alasan=none) %}
-  <article class="bg-white border rounded p-4">
+{#
+  Kartu lowongan — objek Lowongan.
+  skor   : skor kecocokan 0-100 (opsional)
+  alasan : list alasan rekomendasi (opsional)
+  status_lamaran : None / "menunggu" / "diterima" / "ditolak" (status lamaran user)
+  kembali: alamat halaman setelah tombol Lamar diklik
+#}
+{% macro kartu_lowongan(low, skor=none, alasan=none, status_lamaran=none, kembali="") %}
+  <article class="bg-kartu border border-white/10 rounded-xl p-4">
     <div class="flex justify-between gap-2">
-      <h3 class="font-semibold">Butuh {{ low.jumlah }} {{ low.posisi }}</h3>
-      {% if skor %}<span class="text-xs border border-emerald-400 text-emerald-700 rounded px-2 py-0.5 h-fit">Cocok {{ skor }}%</span>{% endif %}
+      <h3 class="font-semibold text-white">Butuh {{ low.jumlah }} {{ low.posisi }}</h3>
+      {% if skor %}<span class="text-xs border border-emerald-400 text-emerald-300 rounded px-2 py-0.5 h-fit">Cocok {{ skor }}%</span>{% endif %}
     </div>
     <p class="text-sm">
-      <a href="{{ url_for('tim.detail', tim_id=low.tim.id) }}" class="underline">{{ low.tim.nama }}</a>
-      <span class="text-slate-500">· {{ low.tim.olahraga }} · {{ low.tim.kota }} · min. {{ low.level_min }}</span>
+      <a href="{{ url_for('tim.detail', tim_id=low.tim.id) }}" class="text-slate-200 underline hover:text-ungu">{{ low.tim.nama }}</a>
+      <span class="text-slate-400">· {{ low.tim.olahraga }} · {{ low.tim.kota }} · min. {{ low.level_min }}</span>
     </p>
-    {% if low.deskripsi %}<p class="text-sm text-slate-600 mt-1">{{ low.deskripsi }}</p>{% endif %}
-    {% if alasan %}<p class="text-xs text-emerald-700 mt-1">{{ alasan | join(" · ") }}</p>{% endif %}
+    {% if low.deskripsi %}<p class="text-sm text-slate-300 mt-1">{{ low.deskripsi }}</p>{% endif %}
+    {% if alasan %}<p class="text-xs text-emerald-300 mt-1">{{ alasan | join(" · ") }}</p>{% endif %}
+    {{ tombol_lamar(low, status_lamaran, kembali) }}
   </article>
+{% endmacro %}
+
+{# Tombol Lamar — muncul untuk user login yang bukan kapten tim itu #}
+{% macro tombol_lamar(low, status_lamaran=none, kembali="") %}
+  {% if user_aktif and user_aktif.id != low.tim.kapten_id and low.masih_dibuka() %}
+    <div class="mt-3 text-sm">
+      {% if low.tim.punya_anggota(user_aktif.id) %}
+        <span class="text-slate-400">Kamu anggota tim ini</span>
+      {% elif status_lamaran == "menunggu" %}
+        <span class="border border-white/20 text-slate-300 rounded px-2 py-0.5">Lamaran terkirim · menunggu kapten</span>
+      {% elif status_lamaran == "ditolak" %}
+        <span class="text-slate-400">Lamaranmu belum diterima</span>
+      {% elif status_lamaran == "diterima" %}
+        <span class="text-emerald-300">Lamaran diterima</span>
+      {% else %}
+        <details>
+          <summary class="cursor-pointer inline-block bg-utama hover:bg-violet-500 text-white rounded-lg px-3 py-1 transition">Lamar</summary>
+          <form method="post" action="{{ url_for('lowongan.lamar', lowongan_id=low.id) }}" class="mt-2 space-y-2">
+            {{ csrf_input() }}<input type="hidden" name="kembali" value="{{ kembali }}">
+            <textarea name="pesan" rows="2" maxlength="500" placeholder="Perkenalan singkat untuk kapten (opsional)"
+                      class="w-full bg-dasar border border-white/15 text-slate-100 rounded-lg px-2 py-1.5"></textarea>
+            <button class="bg-utama hover:bg-violet-500 text-white rounded-lg px-3 py-1 transition">Kirim lamaran</button>
+          </form>
+        </details>
+      {% endif %}
+    </div>
+  {% endif %}
 {% endmacro %}
 
 {# Kartu lomba — objek Turnamen #}
 {% macro kartu_lomba(lomba) %}
-  <a href="{{ url_for('lomba.detail', lomba_id=lomba.id) }}" class="block bg-white border rounded p-4 hover:border-slate-400">
+  <a href="{{ url_for('lomba.detail', lomba_id=lomba.id) }}" class="block bg-kartu border border-white/10 rounded-xl p-4 hover:border-ungu transition">
     <div class="flex justify-between gap-2">
-      <h3 class="font-semibold">{{ lomba.nama }}</h3>
-      <span class="text-xs border rounded px-2 py-0.5 h-fit whitespace-nowrap">{{ lomba | status_lomba }}</span>
+      <h3 class="font-semibold text-white">{{ lomba.nama }}</h3>
+      <span class="text-xs text-slate-300 border border-white/20 rounded px-2 py-0.5 h-fit whitespace-nowrap">{{ lomba | status_lomba }}</span>
     </div>
-    <p class="text-sm text-slate-500">
+    <p class="text-sm text-slate-400">
       {{ lomba.olahraga }} · {{ rentang_tanggal(lomba.tanggal_mulai, lomba.tanggal_selesai) }} · {{ lomba.lokasi }}
     </p>
-    <p class="text-sm mt-1">Biaya {{ lomba.biaya | rupiah }} · Hadiah {{ lomba.total_hadiah | rupiah }}</p>
-    <p class="text-sm text-orange-600 mt-1">{{ lomba | countdown }}</p>
+    <p class="text-sm text-slate-300 mt-1">Biaya {{ lomba.biaya | rupiah }} · Hadiah {{ lomba.total_hadiah | rupiah }}</p>
+    <p class="text-sm text-orange-400 mt-1">{{ lomba | countdown }}</p>
   </a>
 {% endmacro %}
 
 {# Ringkasan rating — dict dari query_review.ringkasan_untuk() #}
 {% macro ringkasan_rating(rating) %}
   {% if rating.jumlah %}
-    <span>{{ rating.rata_rata | bintang }} {{ rating.rata_rata }}</span>
-    <span class="text-slate-500 text-sm">({{ rating.jumlah }} ulasan) · {{ rating.label }}</span>
+    <span class="text-slate-100">{{ rating.rata_rata | bintang }} {{ rating.rata_rata }}</span>
+    <span class="text-slate-400 text-sm">({{ rating.jumlah }} ulasan) · {{ rating.label }}</span>
   {% else %}
-    <span class="text-slate-500 text-sm">Belum ada ulasan</span>
+    <span class="text-slate-400 text-sm">Belum ada ulasan</span>
   {% endif %}
 {% endmacro %}
 
@@ -81,11 +117,11 @@
   kembali = alamat halaman setelah tombol diklik
 #}
 {% macro tombol_teman(orang, status, kembali) %}
-  {% set kelas = "text-sm border rounded px-3 py-1" %}
+  {% set kelas = "text-sm border border-white/15 text-slate-200 hover:border-ungu rounded px-3 py-1 transition" %}
   {% if status == "tidak_ada" %}
     <form method="post" action="{{ url_for('teman.tambah', username=orang.username) }}">
       {{ csrf_input() }}<input type="hidden" name="kembali" value="{{ kembali }}">
-      <button class="{{ kelas }} bg-slate-800 text-white">+ Tambah teman</button>
+      <button class="{{ kelas }}">+ Tambah teman</button>
     </form>
   {% elif status == "terkirim" %}
     <form method="post" action="{{ url_for('teman.ubah', username=orang.username, aksi='batal') }}">
@@ -97,7 +133,7 @@
       {% for aksi, label in [("terima", "Terima"), ("tolak", "Tolak")] %}
         <form method="post" action="{{ url_for('teman.ubah', username=orang.username, aksi=aksi) }}">
           {{ csrf_input() }}<input type="hidden" name="kembali" value="{{ kembali }}">
-          <button class="{{ kelas }} {% if aksi == 'terima' %}bg-slate-800 text-white{% endif %}">{{ label }}</button>
+          <button class="{{ kelas }} {% if aksi == 'terima' %}bg-ungu border-ungu text-white hover:bg-indigo-500{% endif %}">{{ label }}</button>
         </form>
       {% endfor %}
     </div>
@@ -113,11 +149,76 @@
 {# Baris satu orang: nama, info olahraga, dan isi tambahan (tombol, alasan) #}
 {% macro baris_orang(orang, keterangan="") %}
   <div class="min-w-0">
-    <a href="{{ url_for('profil.publik', username=orang.username) }}" class="font-medium underline">{{ orang.nama }}</a>
-    {% if orang.punya_profil() and orang.terverifikasi %}<span class="text-emerald-700 text-sm">✔</span>{% endif %}
-    <div class="text-sm text-slate-500 truncate">
-      @{{ orang.username }}{% if orang.punya_profil() %} · {{ orang.posisi }} {{ orang.olahraga }} · {{ orang.kota }}{% endif %}
+    <a href="{{ url_for('profil.publik', username=orang.username) }}" class="font-medium text-white underline hover:text-ungu">{{ orang.nama }}</a>
+    {% if orang.punya_profil() and orang.terverifikasi %}<span class="text-emerald-300 text-sm">✔</span>{% endif %}
+    <div class="text-sm text-slate-400 truncate">
+      @{{ orang.username }}{% if orang.punya_profil() %} · {{ orang.posisi }} {{ orang.olahraga }}{% if orang.daftar_profil | length > 1 %} +{{ orang.daftar_profil | length - 1 }}{% endif %} · {{ orang.kota }}{% endif %}
     </div>
-    {% if keterangan %}<div class="text-xs text-emerald-700">{{ keterangan }}</div>{% endif %}
+    {% if keterangan %}<div class="text-xs text-emerald-300">{{ keterangan }}</div>{% endif %}
   </div>
+{% endmacro %}
+
+{# Daftar ulasan — list tuple (review, penulis) #}
+{% macro daftar_ulasan(ulasan) %}
+  {% if ulasan %}
+    <ul class="space-y-3 mt-3">
+      {% for r, penulis in ulasan %}
+        <li class="border-b border-white/10 pb-2">
+          <div class="text-sm"><span class="text-amber-400">{{ r.bintang | bintang }}</span>
+            <a href="{{ url_for('profil.publik', username=penulis.username) }}" class="text-slate-200 underline hover:text-ungu">{{ penulis.nama }}</a>
+            <span class="text-slate-400">· {{ r.dibuat | tanggal }}</span></div>
+          {% if r.komentar %}<p class="text-sm text-slate-300">{{ r.komentar }}</p>{% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="text-sm text-slate-400 mt-2">Belum ada ulasan.</p>
+  {% endif %}
+{% endmacro %}
+
+{# Form ulasan — action = alamat POST, kembali = halaman setelah kirim #}
+{% macro form_ulasan(action, kembali) %}
+  <form method="post" action="{{ action }}" class="mt-3 flex flex-wrap gap-2 items-end">
+    {{ csrf_input() }}<input type="hidden" name="kembali" value="{{ kembali }}">
+    <label class="block">
+      <span class="text-xs text-slate-400">Bintang</span>
+      <select name="bintang" required class="mt-1 bg-dasar border border-white/15 text-slate-100 rounded-lg px-2 py-1.5">
+        {% for n in [5, 4, 3, 2, 1] %}<option value="{{ n }}">{{ n }} ★</option>{% endfor %}
+      </select>
+    </label>
+    <label class="block flex-1 min-w-48">
+      <span class="text-xs text-slate-400">Komentar (opsional)</span>
+      <input name="komentar" maxlength="500" class="mt-1 w-full bg-dasar border border-white/15 text-slate-100 rounded-lg px-2 py-1.5">
+    </label>
+    <button class="bg-utama hover:bg-violet-500 text-white rounded-lg px-3 py-1.5 text-sm font-medium transition">Kirim ulasan</button>
+  </form>
+{% endmacro %}
+
+{#
+  Grafik batang distribusi bintang — rating.distribusi = {5: n, 4: n, ...}
+  Lebar batang = persentase terhadap jumlah ulasan.
+#}
+{% macro grafik_bintang(rating) %}
+  {% if rating.jumlah %}
+    <div class="mt-2 space-y-1 max-w-xs">
+      {% for bintang, jumlah in rating.distribusi.items() %}
+        <div class="flex items-center gap-2 text-xs text-slate-300">
+          <span class="w-6">{{ bintang }}★</span>
+          <div class="flex-1 bg-white/10 rounded h-2">
+            <div class="bg-amber-400 h-2 rounded" style="width: {{ (jumlah / rating.jumlah * 100) | round }}%"></div>
+          </div>
+          <span class="w-4 text-right">{{ jumlah }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endmacro %}
+
+{# Label kepercayaan; "Hati-hati" dibuat mencolok #}
+{% macro label_kepercayaan(rating) %}
+  {% if rating.label == "Hati-hati" %}
+    <span class="text-xs bg-red-600 text-white rounded px-2 py-0.5">⚠ Hati-hati</span>
+  {% elif rating.label == "Terpercaya" %}
+    <span class="text-xs border border-emerald-400 text-emerald-300 rounded px-2 py-0.5">Terpercaya</span>
+  {% endif %}
 {% endmacro %}

@@ -1,10 +1,11 @@
 {% extends "base.html" %}
-{% from "_komponen.html" import kartu_lowongan %}
+{% from "_komponen.html" import kartu_lowongan with context %}
 
 {#
   Variabel dari route lowongan.rekomendasi_untukku:
   - hasil        : list tuple (lowongan, skor, alasan), urut skor tertinggi
   - punya_profil : bool
+  - status_lamaran : dict {id_lowongan: status} milik user
 #}
 
 {% block judul %}Rekomendasi — {{ nama_aplikasi }}{% endblock %}
@@ -20,18 +21,19 @@
   </div>
 {% else %}
   <p class="text-sm text-slate-500 mb-4">
-    Berdasarkan profilmu: {{ user_aktif.posisi }} · {{ user_aktif.olahraga }} · {{ user_aktif.level }} · {{ user_aktif.kota }}
+    Berdasarkan profilmu di {{ user_aktif.kota }}:
+    {% for p in user_aktif.daftar_profil %}{{ p.olahraga }} ({{ p.posisi }}, {{ p.level }}){% if not loop.last %} · {% endif %}{% endfor %}
   </p>
   {% if hasil %}
     <div class="grid sm:grid-cols-2 gap-3">
       {% for low, skor, alasan in hasil %}
-        {{ kartu_lowongan(low, skor, alasan) }}
+        {{ kartu_lowongan(low, skor, alasan, status_lamaran=status_lamaran.get(low.id), kembali=url_for('lowongan.rekomendasi_untukku')) }}
       {% endfor %}
     </div>
   {% else %}
     <div class="bg-white border rounded p-6">
       <p class="font-medium">Belum ada rekomendasi.</p>
-      <p class="text-sm text-slate-500 mt-1">Belum ada tim {{ user_aktif.olahraga }} yang mencari pemain sepertimu.</p>
+      <p class="text-sm text-slate-500 mt-1">Belum ada tim yang mencari pemain sepertimu.</p>
       <a href="{{ url_for('tim.cari', olahraga=user_aktif.olahraga) }}" class="inline-block mt-3 underline text-sm">Lihat semua tim {{ user_aktif.olahraga }}</a>
     </div>
   {% endif %}

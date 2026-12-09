@@ -14,7 +14,7 @@ Status hubungan dari sudut pandang "saya" terhadap "orang":
 CARA KERJA SARAN TEMAN ("Orang yang mungkin kamu kenal"):
     Setiap teman bersama : +10 poin (maksimal 40)
     Satu tim             : +30
-    Olahraga sama        : +20
+    Ada olahraga sama    : +20 (irisan set olahraga keduanya)
     Kota sama            : +15
 Orang yang sudah berteman / sedang menunggu tidak disarankan.
 
@@ -116,11 +116,12 @@ def hitung_skor_saran(saya, orang, daftar_relasi, tim_per_user):
         skor += BOBOT_SARAN["satu_tim"]
         alasan.append("Satu tim")
 
-    # getattr: Pengguna tanpa profil tidak punya atribut olahraga/kota
-    olahraga_saya = getattr(saya, "olahraga", None)
-    if olahraga_saya and olahraga_saya == getattr(orang, "olahraga", None):
+    # Irisan set olahraga: olahraga yang dimainkan keduanya.
+    # getattr: Pengguna tanpa profil tidak punya atribut semua_olahraga.
+    olahraga_sama = getattr(saya, "semua_olahraga", set()) & getattr(orang, "semua_olahraga", set())
+    if olahraga_sama:
         skor += BOBOT_SARAN["olahraga"]
-        alasan.append(f"Sama-sama {olahraga_saya}")
+        alasan.append(f"Sama-sama {', '.join(sorted(olahraga_sama))}")
 
     kota_saya = getattr(saya, "kota", None)
     if kota_saya and kota_saya == getattr(orang, "kota", None):
