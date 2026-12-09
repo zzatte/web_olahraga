@@ -63,6 +63,25 @@
       <button disabled class="bg-slate-200 text-slate-500 rounded px-5 py-2 cursor-not-allowed">Pendaftaran tidak tersedia</button>
     {% endif %}
   </div>
+
+  {% if user_aktif and user_aktif.id != lomba.penyelenggara_id %}
+    <div class="mt-6 pt-5 border-t">
+      <h2 class="font-semibold text-sm mb-2">Beri Ulasan Penyelenggara</h2>
+      <form method="post" action="{{ url_for('review.kirim', target_jenis='penyelenggara', target_id=lomba.penyelenggara_id) }}" class="grid sm:grid-cols-4 gap-2">
+        {{ csrf_input() }}
+        <input type="hidden" name="kembali" value="{{ url_for('lomba.detail', turnamen_id=lomba.id) }}">
+        <select name="bintang" required class="border rounded px-2 py-1.5 text-sm">
+          <option value="5">★★★★★ (5)</option>
+          <option value="4">★★★★☆ (4)</option>
+          <option value="3">★★★☆☆ (3)</option>
+          <option value="2">★★☆☆☆ (2)</option>
+          <option value="1">★☆☆☆☆ (1)</option>
+        </select>
+        <input name="komentar" placeholder="Komentar untuk penyelenggara (opsional)" class="sm:col-span-2 border rounded px-3 py-1.5 text-sm">
+        <button type="submit" class="bg-utama text-white rounded px-3 py-1.5 text-sm font-medium">Kirim ulasan</button>
+      </form>
+    </div>
+  {% endif %}
 </article>
 
 <a href="{{ url_for('lomba.daftar') }}" class="inline-block mt-4 text-sm underline">← Semua lomba</a>

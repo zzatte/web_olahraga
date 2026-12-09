@@ -66,11 +66,23 @@
             <span class="text-slate-500">({{ p.tahun }})</span>
             {% if p.status == "terverifikasi" %}<span class="text-emerald-700 text-sm">✔</span>{% endif %}
             {% if p.deskripsi %}<div class="text-sm text-slate-500">{{ p.deskripsi }}</div>{% endif %}
+            {% if p.status == "ditolak" and p.catatan_admin %}
+              <div class="text-xs text-red-600 mt-0.5">Ditolak: {{ p.catatan_admin }}</div>
+            {% endif %}
           </div>
           {% if milik_sendiri %}
-            <div class="flex items-center gap-2 text-xs">
+            <div class="flex flex-wrap items-center gap-2 text-xs">
               <span class="border rounded px-2 py-0.5">{{ p.status | replace("_", " ") }}</span>
+              {% if p.file_bukti %}
+                <a href="{{ url_for('verifikasi.lihat_bukti', prestasi_id=p.id) }}" target="_blank" class="text-utama underline">Lihat bukti</a>
+              {% endif %}
               {% if p.status != "terverifikasi" %}
+                <form method="post" action="{{ url_for('verifikasi.upload_bukti', prestasi_id=p.id) }}"
+                      enctype="multipart/form-data" class="inline-flex items-center gap-1">
+                  {{ csrf_input() }}
+                  <input type="file" name="bukti" accept=".png,.jpg,.jpeg,.pdf" required class="text-xs max-w-[170px]">
+                  <button type="submit" class="bg-utama text-white rounded px-2 py-1">Upload bukti</button>
+                </form>
                 <form method="post" action="{{ url_for('profil.hapus_prestasi', prestasi_id=p.id) }}">
                   {{ csrf_input() }}
                   <button type="submit" class="text-red-600 underline">Hapus</button>
@@ -96,7 +108,7 @@
       <input name="deskripsi" placeholder="Keterangan (opsional)"
              class="sm:col-span-4 border rounded px-3 py-2">
     </form>
-    <p class="text-xs text-slate-400 mt-2">Upload bukti untuk mendapatkan badge Terverifikasi akan tersedia di tahap berikutnya.</p>
+    <p class="text-xs text-slate-500 mt-2">Upload bukti (.png, .jpg, .pdf maks. 5 MB) pada prestasi di atas untuk mendapat badge Terverifikasi setelah disetujui admin.</p>
   {% endif %}
 </section>
 
