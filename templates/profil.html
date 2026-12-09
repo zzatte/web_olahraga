@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ nama_aplikasi }} — Profil</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,600;0,700;0,800;1,800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
+          colors: {
+            dasar: '#050508',
+            kartu: '#14141C',
+            ungu: '#9B5CFF',
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-dasar text-slate-100 min-h-screen">
+ <header class="bg-dasar/95 border-b border-white/10 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-4 relative">
+      <!-- Kiri: Tombol Strip 3 + Popup Menu -->
+      <div class="relative">
+        <button
+          id="btn-menu-popup"
+          type="button"
+          aria-expanded="false"
+          aria-controls="menu-popup"
+          aria-label="Buka menu navigasi {{ nama_aplikasi }}"
+          class="p-2 rounded-lg text-white hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-ungu transition cursor-pointer"
+        >
+          <!-- Ikon Strip 3 -->
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+
+        <!-- Popup Navigasi -->
+        <div
+          id="menu-popup"
+          class="hidden absolute left-0 mt-2 w-56 rounded-xl bg-kartu border border-white/15 shadow-xl p-2 space-y-1 z-40"
+        >
+          <a href="/beranda" class="block px-3 py-2 rounded-lg text-sm font-semibold text-slate-200 hover:bg-white/10">
+            Beranda
+          </a>
+          <a href="/cari_tim" class="block px-3 py-2 rounded-lg text-sm font-semibold text-slate-200 hover:bg-white/10">
+            Cari Tim
+          </a>
+          <a href="/halaman_tim" class="block px-3 py-2 rounded-lg text-sm font-semibold text-slate-200 hover:bg-white/10">
+            Halaman Tim
+          </a>
+          <a href="/event_berita" class="block px-3 py-2 rounded-lg text-sm font-semibold text-slate-200 hover:bg-white/10">
+            Event / Berita
+          </a>
+        </div>
+      </div>
+
+      <!-- Kanan: Ikon Profil -->
+      <a
+        href="/profil"
+        aria-label="Profil"
+        title="Profil"
+        class="w-10 h-10 rounded-full bg-slate-300 text-dasar flex items-center justify-center hover:ring-2 hover:ring-ungu transition"
+      >
+        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z" />
+        </svg>
+      </a>
+    </div>
+  </header>
+
+  <script>
+    (function () {
+      const btn = document.getElementById('btn-menu-popup');
+      const popup = document.getElementById('menu-popup');
+      if (!btn || !popup) return;
+
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        const isHidden = popup.classList.toggle('hidden');
+        btn.setAttribute('aria-expanded', String(!isHidden));
+      });
+
+      document.addEventListener('click', function (e) {
+        if (!popup.contains(e.target) && !btn.contains(e.target)) {
+          popup.classList.add('hidden');
+          btn.setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          popup.classList.add('hidden');
+          btn.setAttribute('aria-expanded', 'false');
+        }
+      });
+    })();
+  </script>
+  
+  <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
+    <span class="inline-block bg-ungu text-white font-extrabold italic text-2xl sm:text-3xl px-4 py-1 uppercase tracking-wide">
+      PROFIL ATLET
+    </span>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="lg:col-span-2 space-y-6">
+        <!-- Data Atlet -->
+        <section class="bg-kartu border border-white/10 rounded-xl p-5 space-y-3">
+          <h2 class="font-extrabold tracking-wide text-white border-b border-white/10 pb-2">DATA ATLET</h2>
+          <p class="text-lg font-bold text-white">@USERNAME12</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-300">
+            <p>Cabang Olahraga / Game: <span class="text-white font-semibold">Futsal / Mobile Legends</span></p>
+            <p>Posisi / Role: <span class="text-white font-semibold">Kiper / Roamer</span></p>
+            <p>Level / Rank: <span class="text-white font-semibold">Menengah / Mythic</span></p>
+            <p>Kota: <span class="text-white font-semibold">Jakarta Selatan</span></p>
+          </div>
+          <p class="text-xs text-slate-300 bg-dasar/70 border border-white/10 rounded-lg p-3">
+            Siap main rutin malam hari dan akhir pekan untuk turnamen antar-kampus atau komunitas.
+          </p>
+        </section>
+
+        <!-- Prestasi & Verifikasi -->
+        <section class="bg-kartu border border-white/10 rounded-xl p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-white/10 pb-2">
+            <h2 class="font-extrabold tracking-wide text-white">PRESTASI &amp; VERIFIKASI</h2>
+            <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-ungu/25 text-ungu">Terverifikasi</span>
+          </div>
+          <div class="space-y-2 text-xs">
+            <div class="bg-dasar/70 border border-white/10 rounded-lg p-3">
+              <p class="font-bold text-white">Juara 2 Turnamen Futsal Antar-Fakultas</p>
+              <p class="text-slate-400">Bukti sertifikat terunggah</p>
+            </div>
+          </div>
+          <form method="POST" enctype="multipart/form-data" class="flex flex-col sm:flex-row gap-3">
+            <input type="text" name="nama_prestasi" placeholder="Judul prestasi baru" class="flex-1 bg-dasar border border-white/15 rounded-lg px-3 py-2 text-sm" />
+            <input type="file" name="bukti_prestasi" class="bg-dasar border border-white/15 rounded-lg px-3 py-2 text-xs" />
+            <button type="submit" class="px-4 py-2 rounded-lg bg-ungu text-white text-xs font-bold">Ajukan Verifikasi</button>
+          </form>
+        </section>
+      </div>
+
+      <!-- Teman & Tambah Teman -->
+      <!-- <section class="bg-kartu border border-white/10 rounded-xl p-4 space-y-3 h-fit">
+        <h2 class="font-extrabold tracking-wide text-white border-b border-white/10 pb-2">TAMBAH TEMAN</h2>
+        <form method="POST" class="flex gap-2">
+          <input type="text" name="username_teman" placeholder="Username teman" class="flex-1 bg-dasar border border-white/15 rounded-lg px-3 py-2 text-xs" />
+          <button type="submit" class="px-3 py-2 rounded-lg bg-ungu text-white text-xs font-bold">+ Tambah</button>
+        </form>
+        <div class="space-y-2 text-xs pt-2">
+          <div class="bg-dasar/70 border border-white/10 rounded-lg p-2.5">
+            <p class="font-bold text-white">@TEMAN1</p>
+            <p class="text-slate-400">Valorant • Mahir</p>
+          </div>
+          <div class="bg-dasar/70 border border-white/10 rounded-lg p-2.5">
+            <p class="font-bold text-white">@TEMAN2</p>
+            <p class="text-slate-400">Futsal • Menengah</p>
+          </div> -->
+        <!-- </div> -->
+      <!-- </section> -->
+    </div>
+  </main>
+</body>
+</html>
