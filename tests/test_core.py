@@ -396,8 +396,6 @@ def test_saran_teman():
     assert [orang.id for orang, _s, _a in hasil] == [3, 2]
 
 
-<<<<<<< HEAD
-=======
 def test_filter_atlet():
     a1 = atlet(1, "Futsal", "Kiper", "Menengah", "Depok")
     a2 = atlet(2, "Futsal", "Pivot", "Mahir", "Bandung")
@@ -408,7 +406,6 @@ def test_filter_atlet():
     assert pencarian.filter_atlet([a1, a2, a3], kata_kunci="pivot") == [a2]
 
 
->>>>>>> 3b67df46d67ec573e54bccf787ddbd1489b299c6
 # ---------------------------------------------------------------
 # Penjalan tes
 # ---------------------------------------------------------------

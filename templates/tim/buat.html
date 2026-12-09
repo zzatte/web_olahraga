@@ -1,46 +1,46 @@
-  {% extends "base.html" %}
-  {% from "_komponen.html" import pilihan %}
+{% extends "base.html" %}
+{% from "_komponen.html" import pilihan %}
 
-  {#
-    Variabel dari route tim.buat:
-    - isi_form     : dict {"nama","kota","level","deskripsi","maks_anggota"}
-    - daftar_kota, daftar_level : list untuk dropdown
-    Olahraga tim otomatis sama dengan olahraga di profil pembuat (user_aktif.olahraga).
+{#
+  Variabel dari route tim.buat:
+  - isi_form     : dict {"nama","kota","level","deskripsi","maks_anggota"}
+  - daftar_kota, daftar_level : list untuk dropdown
+  Olahraga tim otomatis sama dengan olahraga di profil pembuat (user_aktif.olahraga).
 
-    Nama input yang dibaca route: nama, kota, level, deskripsi, maks_anggota
-  #}
+  Nama input yang dibaca route: nama, kota, level, deskripsi, maks_anggota
+#}
 
-  {% block judul %}Buat tim — {{ nama_aplikasi }}{% endblock %}
+{% block judul %}Buat tim — {{ nama_aplikasi }}{% endblock %}
 
-  {% block isi %}
-  <div class="max-w-lg mx-auto bg-kartu border border-white/10 rounded-xl p-6">
-    <h1 class="text-xl font-bold mb-1">Buat tim baru</h1>
-    <p class="text-sm text-slate-400 mb-4">
-      Olahraga tim: <strong class="text-slate-200">{{ user_aktif.olahraga }}</strong> (mengikuti profilmu). Kamu otomatis menjadi kapten.
-    </p>
+{% block isi %}
+<div class="max-w-lg mx-auto bg-white border rounded p-6">
+  <h1 class="text-xl font-bold mb-1">Buat tim baru</h1>
+  <p class="text-sm text-slate-500 mb-4">
+    Olahraga tim: <strong>{{ user_aktif.olahraga }}</strong> (mengikuti profilmu). Kamu otomatis menjadi kapten.
+  </p>
 
-    <form method="post" class="space-y-3">
-      {{ csrf_input() }}
+  <form method="post" class="space-y-3">
+    {{ csrf_input() }}
+    <label class="block">
+      <span class="text-sm">Nama tim</span>
+      <input name="nama" value="{{ isi_form.nama }}" required maxlength="50"
+             class="mt-1 w-full border rounded px-3 py-2">
+    </label>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      {{ pilihan("kota", "Kota", daftar_kota, isi_form.kota, teks_kosong="— pilih —", wajib=true) }}
+      {{ pilihan("level", "Level tim", daftar_level, isi_form.level, teks_kosong="— pilih —", wajib=true) }}
       <label class="block">
-        <span class="text-sm text-slate-300">Nama tim</span>
-        <input name="nama" value="{{ isi_form.nama }}" required maxlength="50"
-              class="mt-1 w-full bg-dasar text-slate-100 placeholder-slate-500 border border-white/15 rounded px-3 py-2">
+        <span class="text-xs text-slate-500">Maks. anggota</span>
+        <input name="maks_anggota" type="number" min="1" max="50" value="{{ isi_form.maks_anggota }}" required
+               class="mt-1 w-full border rounded px-2 py-1.5">
       </label>
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        {{ pilihan("kota", "Kota", daftar_kota, isi_form.kota, teks_kosong="— pilih —", wajib=true) }}
-        {{ pilihan("level", "Level tim", daftar_level, isi_form.level, teks_kosong="— pilih —", wajib=true) }}
-        <label class="block">
-          <span class="text-xs text-slate-400">Maks. anggota</span>
-          <input name="maks_anggota" type="number" min="1" max="50" value="{{ isi_form.maks_anggota }}" required
-                class="mt-1 w-full bg-dasar text-slate-100 border border-white/15 rounded px-2 py-1.5 ">
-        </label>
-      </div>
-      <label class="block">
-        <span class="text-sm text-slate-300">Deskripsi</span>
-        <textarea name="deskripsi" rows="3" maxlength="500" placeholder="Visi tim, jadwal kasar, target kompetisi..."
-                  class="mt-1 w-full bg-dasar text-slate-100 placeholder-slate-500 border border-white/15 rounded-lg px-3 py-2">{{ isi_form.deskripsi }}</textarea>
-      </label>
-      <button type="submit" class="bg-ungu hover:opacity-90 text-white font-semibold rounded-lg px-4 py-2 transition cursor-pointer">Buat tim</button>
-    </form>
-  </div>
-  {% endblock %}
+    </div>
+    <label class="block">
+      <span class="text-sm">Deskripsi</span>
+      <textarea name="deskripsi" rows="3" maxlength="500" placeholder="Visi tim, jadwal kasar, target kompetisi..."
+                class="mt-1 w-full border rounded px-3 py-2">{{ isi_form.deskripsi }}</textarea>
+    </label>
+    <button type="submit" class="bg-slate-800 text-white rounded px-4 py-2">Buat tim</button>
+  </form>
+</div>
+{% endblock %}

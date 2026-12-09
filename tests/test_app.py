@@ -454,8 +454,6 @@ def test_halaman_teman_dan_saran():
     assert "Raka Pratama" in halaman and "teman bersama" in halaman
 
 
-<<<<<<< HEAD
-=======
 def test_cari_atlet():
     klien = klien_baru()
     halaman = teks(klien.get("/atlet?olahraga=Futsal&kota=Depok"))
@@ -523,7 +521,6 @@ def test_kirim_review_tim_dan_tolak_kapten():
     assert "Kapten tidak bisa menilai timnya sendiri" in teks(kapten.get("/tim/1"))
 
 
->>>>>>> 3b67df46d67ec573e54bccf787ddbd1489b299c6
 # ---------------------------------------------------------------
 # Keamanan form
 # ---------------------------------------------------------------

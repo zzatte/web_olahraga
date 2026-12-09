@@ -24,15 +24,9 @@ from datetime import date
 
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
 
-<<<<<<< HEAD
-from core import konstanta, pertemanan, validasi
-from database import query_pengguna, query_teman, query_tim, query_turnamen
-from routes.bantuan import ambil_db, login_required
-=======
 from core import konstanta, pencarian, pertemanan, validasi
 from database import query_pengguna, query_teman, query_tim, query_turnamen
 from routes.bantuan import ambil_db, baca_filter, login_required
->>>>>>> 3b67df46d67ec573e54bccf787ddbd1489b299c6
 
 bp = Blueprint("profil", __name__)
 

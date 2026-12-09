@@ -27,11 +27,7 @@ from flask import Flask, g, render_template
 import config
 from core import format, turnamen
 from database import koneksi, query_pengguna, query_teman, query_tim, query_turnamen
-<<<<<<< HEAD
-from routes import auth, lomba, lowongan, profil, teman, tim
-=======
 from routes import admin, auth, lomba, lowongan, profil, review, teman, tim, verifikasi
->>>>>>> 3b67df46d67ec573e54bccf787ddbd1489b299c6
 from routes.bantuan import ambil_db, cek_csrf, csrf_input, muat_pengguna, tutup_db
 
 # ---------------------------------------------------------------
@@ -102,12 +98,8 @@ def data_untuk_semua_halaman():
 # ---------------------------------------------------------------
 # 4. Kelompok halaman dari folder routes/
 # ---------------------------------------------------------------
-<<<<<<< HEAD
-for blueprint in (auth.bp, profil.bp, tim.bp, lowongan.bp, lomba.bp, teman.bp):
-=======
 for blueprint in (auth.bp, profil.bp, verifikasi.bp, tim.bp, lowongan.bp,
                   lomba.bp, teman.bp, review.bp, admin.bp):
->>>>>>> 3b67df46d67ec573e54bccf787ddbd1489b299c6
     app.register_blueprint(blueprint)
 
 
