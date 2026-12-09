@@ -2,9 +2,9 @@
 
 {#
   Variabel dari route auth.masuk:
-  - username     : str, isi ulang kolom username jika login gagal
-  - google_aktif : bool, tampilkan tombol Google atau tidak
-  - next         : str, halaman tujuan setelah login (boleh kosong)
+- username     : str, isi ulang kolom username jika login gagal
+- google_aktif : bool, tampilkan tombol Google atau tidak
+- next         : str, halaman tujuan setelah login (boleh kosong)
 
   Nama input yang dibaca route: username, password, ingat (value "1")
 #}
@@ -12,31 +12,31 @@
 {% block judul %}Masuk — {{ nama_aplikasi }}{% endblock %}
 
 {% block isi %}
-<div class="max-w-sm mx-auto bg-white border rounded p-6">
-  <h1 class="text-xl font-bold mb-4">Masuk</h1>
+<div class="max-w-sm mx-auto bg-kartu border border-white/10 rounded-xl p-6">
+  <h1 class="text-xl font-bold text-white mb-4">Masuk</h1>
 
   <form method="post" action="{{ url_for('auth.masuk', next=next) if next else url_for('auth.masuk') }}" class="space-y-3">
     {{ csrf_input() }}
     <label class="block">
-      <span class="text-sm">Username</span>
+      <span class="text-sm text-slate-300">Username</span>
       <input name="username" value="{{ username }}" required autofocus
-             class="mt-1 w-full border rounded px-3 py-2">
+             class="mt-1 w-full bg-dasar text-slate-100 border border-white/15 rounded px-3 py-2">
     </label>
     <label class="block">
-      <span class="text-sm">Password</span>
+      <span class="text-sm text-slate-300">Password</span>
       <input name="password" type="password" required
-             class="mt-1 w-full border rounded px-3 py-2">
+             class="mt-1 w-full bg-dasar text-slate-100 border border-white/15 rounded px-3 py-2">
     </label>
-    <label class="flex items-center gap-2 text-sm">
+    <label class="flex items-center gap-2 text-sm text-slate-300">
       <input type="checkbox" name="ingat" value="1" id="ingat">
       Ingat saya (30 hari)
     </label>
-    <button type="submit" class="w-full bg-slate-800 text-white rounded py-2">Masuk</button>
+    <button type="submit" class="w-full bg-ungu hover:opacity-90 text-white font-semibold rounded-lg py-2 transition cursor-pointer">Masuk</button>
   </form>
 
   {% if google_aktif %}
     <div class="text-center text-xs text-slate-400 my-4">atau</div>
-    <a id="tombol-google" class="block text-center border rounded py-2"
+    <a id="tombol-google" class="block text-center text-slate-200 border border-white/20 hover:border-ungu rounded-lg py-2 transition"
        href="{{ url_for('auth.masuk_google', next=next) if next else url_for('auth.masuk_google') }}">
       Masuk dengan Google
     </a>
@@ -52,8 +52,8 @@
     </script>
   {% endif %}
 
-  <p class="text-sm text-center mt-4">
-    Belum punya akun? <a href="{{ url_for('auth.daftar') }}" class="underline">Daftar</a>
+  <p class="text-sm text-slate-400 text-center mt-4">
+    Belum punya akun? <a href="{{ url_for('auth.daftar') }}" class="text-slate-200 hover:text-ungu underline">Daftar</a>
   </p>
 </div>
 {% endblock %}
