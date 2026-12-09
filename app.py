@@ -63,6 +63,8 @@ app.teardown_appcontext(tutup_db)
 # ---------------------------------------------------------------
 FILTER_TEMPLATE = {
     "rupiah": format.rupiah,
+    "rupiah_singkat": format.rupiah_singkat,
+    "inisial": format.inisial,
     "tanggal": format.tanggal,
     "bintang": format.bintang,
     "status_lomba": turnamen.status_pendaftaran,

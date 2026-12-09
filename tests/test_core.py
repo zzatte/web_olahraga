@@ -282,6 +282,13 @@ def test_simpan_dan_alur_verifikasi():
 def test_format():
     assert format.rupiah(1_500_000) == "Rp1.500.000"
     assert format.rupiah(0) == "Gratis"
+    assert format.rupiah_singkat(25_000_000) == "Rp25 jt"
+    assert format.rupiah_singkat(1_500_000) == "Rp1,5 jt"
+    assert format.rupiah_singkat(750_000) == "Rp750 rb"
+    assert format.rupiah_singkat(0) == "Gratis"
+    assert format.inisial("Budi Santoso") == "BS"
+    assert format.inisial("Raka") == "R"
+    assert format.inisial("  ") == "?"
     assert format.tanggal(date(2026, 12, 20), dengan_hari=True) == "Minggu, 20 Des 2026"
     assert format.rentang_tanggal(date(2026, 12, 20), date(2026, 12, 22)) == "20-22 Des 2026"
     assert format.bintang(4.3) == "★★★★☆"
