@@ -87,7 +87,11 @@
   {% if status == "tidak_ada" %}
     <form method="post" action="{{ url_for('teman.tambah', username=orang.username) }}">
       {{ csrf_input() }}<input type="hidden" name="kembali" value="{{ kembali }}">
+<<<<<<< HEAD
       <button class="{{ kelas }}">+ Tambah teman</button>
+=======
+      <button class="{{ kelas }} bg-slate-800 text-white">+ Tambah teman</button>
+>>>>>>> 3b67df46d67ec573e54bccf787ddbd1489b299c6
     </form>
   {% elif status == "terkirim" %}
     <form method="post" action="{{ url_for('teman.ubah', username=orang.username, aksi='batal') }}">
@@ -99,7 +103,11 @@
       {% for aksi, label in [("terima", "Terima"), ("tolak", "Tolak")] %}
         <form method="post" action="{{ url_for('teman.ubah', username=orang.username, aksi=aksi) }}">
           {{ csrf_input() }}<input type="hidden" name="kembali" value="{{ kembali }}">
+<<<<<<< HEAD
            <button class="{% if aksi == 'terima' %}{{ kelas_utama }}{% else %}{{ kelas }}{% endif %}">{{ label }}</button>
+=======
+          <button class="{{ kelas }} {% if aksi == 'terima' %}bg-slate-800 text-white{% endif %}">{{ label }}</button>
+>>>>>>> 3b67df46d67ec573e54bccf787ddbd1489b299c6
         </form>
       {% endfor %}
     </div>
@@ -115,11 +123,20 @@
 {# Baris satu orang: nama, info olahraga, dan isi tambahan (tombol, alasan) #}
 {% macro baris_orang(orang, keterangan="") %}
   <div class="min-w-0">
+<<<<<<< HEAD
     <a href="{{ url_for('profil.publik', username=orang.username) }}" class="font-medium text-white underline hover:text-ungu">{{ orang.nama }}</a>
     {% if orang.punya_profil() and orang.terverifikasi %}<span class="text-emerald-300 text-sm">✔</span>{% endif %}
     <div class="text-sm text-slate-500 truncate">
       @{{ orang.username }}{% if orang.punya_profil() %} · {{ orang.posisi }} {{ orang.olahraga }} · {{ orang.kota }}{% endif %}
     </div>
     {% if keterangan %}<div class="text-xs text-emerald-300">{{ keterangan }}</div>{% endif %}
+=======
+    <a href="{{ url_for('profil.publik', username=orang.username) }}" class="font-medium underline">{{ orang.nama }}</a>
+    {% if orang.punya_profil() and orang.terverifikasi %}<span class="text-emerald-700 text-sm">✔</span>{% endif %}
+    <div class="text-sm text-slate-500 truncate">
+      @{{ orang.username }}{% if orang.punya_profil() %} · {{ orang.posisi }} {{ orang.olahraga }} · {{ orang.kota }}{% endif %}
+    </div>
+    {% if keterangan %}<div class="text-xs text-emerald-700">{{ keterangan }}</div>{% endif %}
+>>>>>>> 3b67df46d67ec573e54bccf787ddbd1489b299c6
   </div>
 {% endmacro %}

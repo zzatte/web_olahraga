@@ -19,6 +19,7 @@ Konsep DDP 1:
 """
 
 import os
+import sys
 from datetime import date, timedelta
 
 import config
@@ -185,7 +186,28 @@ def isi_data(kon):
     return id_user
 
 
+def boleh_reset_database(argv=None):
+    """Mencegah seed menghapus database produksi secara tidak sengaja.
+
+    Di server deploy (SPORTLINK_ENV=production atau PythonAnywhere),
+    database yang sudah ada tidak boleh dihapus kecuali memakai --paksa.
+    """
+    argv = sys.argv if argv is None else argv
+    di_server = (
+        os.environ.get("SPORTLINK_ENV", "").lower() == "production"
+        or bool(os.environ.get("PYTHONANYWHERE_DOMAIN"))
+    )
+    if di_server and os.path.exists(config.LOKASI_DATABASE) and "--paksa" not in argv:
+        return False
+    return True
+
+
 def main():
+    if not boleh_reset_database():
+        print("⚠️  Dibatalkan: database produksi sudah ada. "
+              "Jalankan dengan --paksa jika benar-benar ingin mereset.")
+        raise SystemExit(1)
+
     if os.path.exists(config.LOKASI_DATABASE):
         os.remove(config.LOKASI_DATABASE)
     kon = koneksi.buka_koneksi()

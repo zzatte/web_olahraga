@@ -454,6 +454,76 @@ def test_halaman_teman_dan_saran():
     assert "Raka Pratama" in halaman and "teman bersama" in halaman
 
 
+<<<<<<< HEAD
+=======
+def test_cari_atlet():
+    klien = klien_baru()
+    halaman = teks(klien.get("/atlet?olahraga=Futsal&kota=Depok"))
+    assert "Cari atlet" in halaman
+    assert "Raka Pratama" in halaman
+    assert "Nadia" not in halaman
+
+
+def test_admin_dashboard_hanya_untuk_admin():
+    klien = klien_baru()
+    masuk(klien, "budi")
+    assert klien.get("/admin/").status_code == 403
+
+    adm = klien_baru()
+    masuk(adm, "admin")
+    halaman = teks(adm.get("/admin/"))
+    assert "Dashboard Admin" in halaman
+    assert "Pengguna per Role" in halaman
+    assert "Atlet terverifikasi" in halaman
+
+
+def test_upload_bukti_dan_verifikasi_admin():
+    import io
+    klien = klien_baru()
+    masuk(klien, "putra")
+    klien.post("/profil/prestasi", data={"judul": "Juara 1 Kota", "tahun": "2025"})
+    halaman_profil = teks(klien.get("/atlet/putra"))
+    pid = re.search(r"/prestasi/(\d+)/bukti", halaman_profil).group(1)
+
+    # Upload bukti PNG valid
+    respons = klien.post(
+        f"/prestasi/{pid}/bukti",
+        data={"bukti": (io.BytesIO(b"\x89PNG\r\n\x1a\n" + b"0" * 64), "sertifikat.png")},
+        content_type="multipart/form-data",
+    )
+    assert respons.status_code == 302
+    assert klien.get(f"/bukti/{pid}").status_code == 200
+
+    # Orang lain tidak boleh melihat bukti
+    orang_lain = klien_baru()
+    masuk(orang_lain, "budi")
+    assert orang_lain.get(f"/bukti/{pid}").status_code == 403
+
+    # Admin melihat bukti & menyetujui
+    adm = klien_baru()
+    masuk(adm, "admin")
+    assert adm.get(f"/bukti/{pid}").status_code == 200
+    adm.post(f"/admin/prestasi/{pid}", data={"aksi": "terverifikasi"})
+    assert "Terverifikasi" in teks(klien.get("/atlet/putra"))
+
+
+def test_kirim_review_tim_dan_tolak_kapten():
+    klien = klien_baru()
+    masuk(klien, "putra")
+    respons = klien.post("/review/tim/1", data={
+        "bintang": "5", "komentar": "Tim solid!", "kembali": "/tim/1",
+    })
+    assert respons.status_code == 302
+    assert "Ulasan berhasil dikirim" in teks(klien.get("/tim/1"))
+
+    # Kapten (raka = kapten tim 1) ditolak menilai timnya sendiri
+    kapten = klien_baru()
+    masuk(kapten, "raka")
+    kapten.post("/review/tim/1", data={"bintang": "5", "kembali": "/tim/1"})
+    assert "Kapten tidak bisa menilai timnya sendiri" in teks(kapten.get("/tim/1"))
+
+
+>>>>>>> 3b67df46d67ec573e54bccf787ddbd1489b299c6
 # ---------------------------------------------------------------
 # Keamanan form
 # ---------------------------------------------------------------

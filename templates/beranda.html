@@ -8,6 +8,7 @@
 #}
 
 {% block isi %}
+<<<<<<< HEAD
 <section class="relative overflow-hidden rounded-2xl border border-indigo-500/40 bg-gradient-to-br from-[#17162B] via-[#101222] to-[#090C18] p-6 sm:p-8 mb-8 shadow-[0_0_45px_-12px_rgba(99,102,241,0.35)]">
   <div class="pointer-events-none absolute -top-20 -left-20 h-56 w-56 rounded-full bg-indigo-500/15 blur-3xl"></div>
   <div class="pointer-events-none absolute -bottom-24 right-8 h-56 w-56 rounded-full bg-ungu/15 blur-3xl"></div>
@@ -60,22 +61,44 @@
 
       </div>
     </div>
+=======
+<section class="bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-600 text-white rounded-2xl p-6 sm:p-8 mb-8 shadow-sm">
+  <span class="inline-block text-xs font-semibold uppercase tracking-wider bg-white/15 px-3 py-1 rounded-full mb-3">
+    Olahraga & E-Sport
+  </span>
+  <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">{{ nama_aplikasi }}</h1>
+  <p class="text-emerald-50 mt-1 max-w-xl text-sm sm:text-base">{{ tagline }}</p>
+  <div class="flex flex-wrap gap-2.5 mt-5 text-sm font-medium">
+    <a href="{{ url_for('tim.cari') }}" class="bg-white text-emerald-800 hover:bg-emerald-50 rounded-lg px-4 py-2 transition">Cari tim</a>
+    <a href="{{ url_for('profil.cari') }}" class="bg-emerald-800/40 hover:bg-emerald-800/60 border border-white/25 text-white rounded-lg px-4 py-2 transition">Cari atlet</a>
+    <a href="{{ url_for('lowongan.daftar') }}" class="bg-emerald-800/40 hover:bg-emerald-800/60 border border-white/25 text-white rounded-lg px-4 py-2 transition">Lihat lowongan</a>
+    <a href="{{ url_for('lomba.daftar') }}" class="bg-emerald-800/40 hover:bg-emerald-800/60 border border-white/25 text-white rounded-lg px-4 py-2 transition">Info lomba</a>
+    {% if user_aktif %}
+      <a href="{{ url_for('lowongan.rekomendasi_untukku') }}" class="bg-amber-400 text-slate-900 hover:bg-amber-300 rounded-lg px-4 py-2 font-semibold transition">Tim yang cocok untukku</a>
+    {% endif %}
+>>>>>>> 3b67df46d67ec573e54bccf787ddbd1489b299c6
   </div>
 </section>
 
 <section class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
   {% for label, kunci in [("Atlet", "atlet"), ("Tim", "tim"), ("Lowongan dibuka", "lowongan"), ("Lomba", "lomba")] %}
+<<<<<<< HEAD
     <div class="bg-kartu border rounded p-4">
       <div class="text-2xl font-bold">{{ statistik[kunci] }}</div>
       <div class="text-sm text-slate-500">{{ label }}</div>
+=======
+    <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+      <div class="text-2xl font-extrabold text-slate-900">{{ statistik[kunci] }}</div>
+      <div class="text-xs sm:text-sm text-slate-500 mt-0.5">{{ label }}</div>
+>>>>>>> 3b67df46d67ec573e54bccf787ddbd1489b299c6
     </div>
   {% endfor %}
 </section>
 
 <section>
   <div class="flex justify-between items-baseline mb-3">
-    <h2 class="text-lg font-semibold">Lomba yang masih dibuka</h2>
-    <a href="{{ url_for('lomba.daftar') }}" class="text-sm underline">Semua lomba</a>
+    <h2 class="text-lg font-bold text-slate-900">Lomba yang masih dibuka</h2>
+    <a href="{{ url_for('lomba.daftar') }}" class="text-sm font-medium text-utama hover:underline">Semua lomba →</a>
   </div>
 
   {% if lomba_aktif %}
@@ -83,9 +106,9 @@
       {% for lomba in lomba_aktif %}{{ kartu_lomba(lomba) }}{% endfor %}
     </div>
   {% else %}
-    <p class="text-slate-500 text-sm">
+    <div class="bg-white border border-dashed border-slate-300 rounded-xl p-6 text-slate-500 text-sm">
       Belum ada lomba yang dibuka. Untuk data contoh, jalankan <code>python -m database.seed</code>.
-    </p>
+    </div>
   {% endif %}
 </section>
 {% endblock %}

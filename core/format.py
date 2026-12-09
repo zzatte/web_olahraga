@@ -47,3 +47,32 @@ def bintang(nilai):
     """4.3 -> '★★★★☆' (dibulatkan ke bintang terdekat)"""
     penuh = round(nilai)
     return "★" * penuh + "☆" * (5 - penuh)
+
+
+def inisial(nama):
+    """'Budi Santoso' -> 'BS' (maksimal 2 huruf kapital untuk avatar).
+
+    Konsep DDP 1: string split(), perulangan for, indexing, dan upper().
+    """
+    kata_kata = str(nama or "").split()
+    hasil = ""
+    for kata in kata_kata[:2]:
+        hasil += kata[0].upper()
+    return hasil or "?"
+
+
+def rupiah_singkat(angka):
+    """25000000 -> 'Rp25 jt', 1500000 -> 'Rp1,5 jt', 750000 -> 'Rp750 rb'.
+
+    Konsep DDP 1: percabangan if/elif, pembagian, dan round().
+    """
+    if angka == 0:
+        return "Gratis"
+    if angka >= 1_000_000:
+        nilai = round(angka / 1_000_000, 1)
+        teks = str(int(nilai)) if nilai == int(nilai) else str(nilai).replace(".", ",")
+        return f"Rp{teks} jt"
+    elif angka >= 1_000:
+        nilai = round(angka / 1_000)
+        return f"Rp{nilai} rb"
+    return rupiah(angka)

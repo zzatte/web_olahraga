@@ -282,6 +282,13 @@ def test_simpan_dan_alur_verifikasi():
 def test_format():
     assert format.rupiah(1_500_000) == "Rp1.500.000"
     assert format.rupiah(0) == "Gratis"
+    assert format.rupiah_singkat(25_000_000) == "Rp25 jt"
+    assert format.rupiah_singkat(1_500_000) == "Rp1,5 jt"
+    assert format.rupiah_singkat(750_000) == "Rp750 rb"
+    assert format.rupiah_singkat(0) == "Gratis"
+    assert format.inisial("Budi Santoso") == "BS"
+    assert format.inisial("Raka") == "R"
+    assert format.inisial("  ") == "?"
     assert format.tanggal(date(2026, 12, 20), dengan_hari=True) == "Minggu, 20 Des 2026"
     assert format.rentang_tanggal(date(2026, 12, 20), date(2026, 12, 22)) == "20-22 Des 2026"
     assert format.bintang(4.3) == "★★★★☆"
@@ -389,6 +396,19 @@ def test_saran_teman():
     assert [orang.id for orang, _s, _a in hasil] == [3, 2]
 
 
+<<<<<<< HEAD
+=======
+def test_filter_atlet():
+    a1 = atlet(1, "Futsal", "Kiper", "Menengah", "Depok")
+    a2 = atlet(2, "Futsal", "Pivot", "Mahir", "Bandung")
+    a3 = atlet(3, "Valorant", "Duelist", "Pemula", "Depok")
+
+    assert pencarian.filter_atlet([a1, a2, a3], olahraga="Futsal") == [a1, a2]
+    assert pencarian.filter_atlet([a1, a2, a3], kota="Depok", level="Menengah") == [a1]
+    assert pencarian.filter_atlet([a1, a2, a3], kata_kunci="pivot") == [a2]
+
+
+>>>>>>> 3b67df46d67ec573e54bccf787ddbd1489b299c6
 # ---------------------------------------------------------------
 # Penjalan tes
 # ---------------------------------------------------------------

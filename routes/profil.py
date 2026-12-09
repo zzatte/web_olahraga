@@ -24,9 +24,15 @@ from datetime import date
 
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
 
+<<<<<<< HEAD
 from core import konstanta, pertemanan, validasi
 from database import query_pengguna, query_teman, query_tim, query_turnamen
 from routes.bantuan import ambil_db, login_required
+=======
+from core import konstanta, pencarian, pertemanan, validasi
+from database import query_pengguna, query_teman, query_tim, query_turnamen
+from routes.bantuan import ambil_db, baca_filter, login_required
+>>>>>>> 3b67df46d67ec573e54bccf787ddbd1489b299c6
 
 bp = Blueprint("profil", __name__)
 
@@ -37,6 +43,30 @@ KOLOM_PROFIL = ["nama", "olahraga", "posisi", "level", "kota", "bio"]
 @login_required
 def milik_saya():
     return redirect(url_for("profil.publik", username=g.user.username))
+
+
+@bp.route("/atlet")
+def cari():
+    """Halaman Cari atlet dengan filter olahraga, kategori, kota, level, dan kata kunci."""
+    f = baca_filter("q", "olahraga", "kategori", "kota", "level")
+    semua = query_pengguna.semua_atlet(ambil_db())
+    daftar_atlet = pencarian.filter_atlet(
+        semua,
+        olahraga=f["olahraga"],
+        kategori=f["kategori"],
+        kota=f["kota"],
+        level=f["level"],
+        kata_kunci=f["q"],
+    )
+    return render_template(
+        "profil/cari.html",
+        daftar_atlet=daftar_atlet,
+        filter_aktif=f,
+        daftar_olahraga=konstanta.daftar_olahraga(),
+        daftar_kategori=konstanta.KATEGORI,
+        daftar_kota=konstanta.KOTA,
+        daftar_level=konstanta.LEVEL,
+    )
 
 
 @bp.route("/profil/edit", methods=["GET", "POST"])
