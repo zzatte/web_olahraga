@@ -1,238 +1,91 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{{ nama_aplikasi }} — Beranda</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,600;0,700;0,800;1,800&display=swap" rel="stylesheet">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
-          colors: {
-            dasar: '#050508',
-            kartu: '#14141C',
-            ungu: '#9B5CFF',
-          }
-        }
-      }
-    }
-  </script>
-</head>
-<body class="bg-dasar text-slate-100 min-h-screen">
-  <header class="bg-dasar/95 border-b border-white/10 sticky top-0 z-30">
-    <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-4 relative">
-      <!-- Kiri: Tombol Strip 3 + Popup Menu -->
-      <div class="relative">
-        <button
-          id="btn-menu-popup"
-          type="button"
-          aria-expanded="false"
-          aria-controls="menu-popup"
-          aria-label="Buka menu navigasi {{ nama_aplikasi }}"
-          class="p-2 rounded-lg text-white hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-ungu transition cursor-pointer"
-        >
-          <!-- Ikon Strip 3 -->
-          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-          </svg>
-        </button>
+{% extends "base.html" %}
+{% from "_komponen.html" import kartu_lomba %}
 
-        <!-- Popup Navigasi -->
-        <div
-          id="menu-popup"
-          class="hidden absolute left-0 mt-2 w-56 rounded-xl bg-kartu border border-white/15 shadow-xl p-2 space-y-1 z-40"
-        >
-          <a href="/beranda" class="block px-3 py-2 rounded-lg text-sm font-semibold bg-ungu/20 text-white">
-            Beranda
-          </a>
-          <a href="/cari_tim" class="block px-3 py-2 rounded-lg text-sm font-semibold text-slate-200 hover:bg-white/10">
-            Cari Tim
-          </a>
-          <a href="/halaman_tim" class="block px-3 py-2 rounded-lg text-sm font-semibold text-slate-200 hover:bg-white/10">
-            Halaman Tim
-          </a>
-          <a href="/event_berita" class="block px-3 py-2 rounded-lg text-sm font-semibold text-slate-200 hover:bg-white/10">
-            Event / Berita
-          </a>
-        </div>
-      </div>
+{#
+  Variabel dari route beranda() di app.py:
+- statistik   : dict {"atlet": int, "tim": int, "lowongan": int, "lomba": int}
+- lomba_aktif : list objek Turnamen (maks. 3) yang pendaftarannya masih dibuka
+#}
 
-      <!-- Kanan: Ikon Profil -->
-      <a
-        href="/profil"
-        aria-label="Profil"
-        title="Profil"
-        class="w-10 h-10 rounded-full bg-slate-300 text-dasar flex items-center justify-center hover:ring-2 hover:ring-ungu transition"
-      >
-        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z" />
-        </svg>
-      </a>
-    </div>
-  </header>
+{% block isi %}
+<section class="relative overflow-hidden rounded-2xl border border-indigo-500/40 bg-gradient-to-br from-[#17162B] via-[#101222] to-[#090C18] p-6 sm:p-8 mb-8 shadow-[0_0_45px_-12px_rgba(99,102,241,0.35)]">
+  <div class="pointer-events-none absolute -top-20 -left-20 h-56 w-56 rounded-full bg-indigo-500/15 blur-3xl"></div>
+  <div class="pointer-events-none absolute -bottom-24 right-8 h-56 w-56 rounded-full bg-ungu/15 blur-3xl"></div>
 
-  <script>
-    (function () {
-      const btn = document.getElementById('btn-menu-popup');
-      const popup = document.getElementById('menu-popup');
-      if (!btn || !popup) return;
-
-      btn.addEventListener('click', function (e) {
-        e.stopPropagation();
-        const isHidden = popup.classList.toggle('hidden');
-        btn.setAttribute('aria-expanded', String(!isHidden));
-      });
-
-      document.addEventListener('click', function (e) {
-        if (!popup.contains(e.target) && !btn.contains(e.target)) {
-          popup.classList.add('hidden');
-          btn.setAttribute('aria-expanded', 'false');
-        }
-      });
-
-      document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') {
-          popup.classList.add('hidden');
-          btn.setAttribute('aria-expanded', 'false');
-        }
-      });
-    })();
-  </script>
-  
-  <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
-    <div class="flex flex-col items-start gap-1.5">
-      <a href="/beranda" class="text-lg font-extrabold italic tracking-wide text-white">
-        {{ nama_aplikasi }}
-      </a>
-      <span class="inline-block bg-ungu text-white font-extrabold italic text-2xl sm:text-3xl px-4 py-1 uppercase tracking-wide">
-        BERANDA
+  <div class="relative grid lg:grid-cols-3 gap-6 items-center">
+    <div class="lg:col-span-2">
+      <span class="inline-block bg-ungu text-white italic font-extrabold text-xs uppercase tracking-wider px-2.5 py-1 -skew-x-6 mb-3">
+        Beranda
       </span>
-      <p class="text-sm sm:text-base text-slate-300 max-w-2xl"> {{ tagline }} </p>
+      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+        {{ nama_aplikasi }}
+      </h1>
+      <p class="text-slate-300 text-sm sm:text-base mt-2 max-w-xl">
+        {{ tagline }}
+      </p>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <!-- Kolom Kiri -->
-      <div class="lg:col-span-2 space-y-6">
-        <!-- Permintaan -->
-        <section class="bg-kartu border border-white/10 rounded-xl p-4 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2">
-            <h2 class="font-extrabold tracking-wide text-white">PERMINTAAN TIM</h2>
-            <div class="flex gap-2 text-xs font-bold">
-              <button type="button" class="px-3 py-1 rounded bg-ungu text-white">MASUK</button>
-              <button type="button" class="px-3 py-1 rounded bg-white/10 text-slate-300">DIKIRIM</button>
-            </div>
-          </div>
-
-          <div class="bg-dasar/70 border border-white/10 rounded-lg p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div>
-              <p class="font-bold text-white">@QWERTYUIOP</p>
-              <p class="text-xs text-slate-400">Tim ABC • Role/Posisi: Kiper</p>
-            </div>
-            <div class="flex gap-2 text-xs font-bold">
-              <button type="button" class="px-3 py-1.5 rounded bg-ungu text-white">TERIMA</button>
-              <button type="button" class="px-3 py-1.5 rounded bg-white/10 text-slate-300">TOLAK</button>
-            </div>
-          </div>
-        </section>
-
-        <!-- Agenda -->
-        <section class="bg-kartu border border-white/10 rounded-xl p-4 space-y-3">
-          <h2 class="font-extrabold tracking-wide text-white border-b border-white/10 pb-2">AGENDA</h2>
-          <div class="bg-dasar/70 border border-white/10 rounded-lg p-3">
-            <p class="text-sm font-bold text-ungu">12/12/2026</p>
-            <p class="text-sm text-slate-200">Latihan Rutin Tim</p>
-          </div>
-        </section>
-
-        <!-- Rekomendasi Tim -->
-        <section class="bg-kartu border border-white/10 rounded-xl p-4 space-y-3">
-          <div class="flex items-center justify-between border-b border-white/10 pb-2">
-            <h2 class="font-extrabold tracking-wide text-white">REKOMENDASI TIM</h2>
-            <a href="/cari_tim" class="text-xs text-ungu font-semibold hover:underline">Lihat semua</a>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div class="bg-dasar/70 border border-white/10 rounded-lg p-4 space-y-2">
-              <p class="text-xs text-slate-400">@KAPTEN1</p>
-              <h3 class="font-bold text-white">TIM 1</h3>
-              <p class="text-xs text-slate-400">Mobile Legends • Mythic • Jakarta Selatan</p>
-              <p class="text-xs text-slate-300">Cari support/roamer aktif untuk turnamen kampus.</p>
-              <div class="flex flex-wrap gap-1.5 pt-1">
-                <span class="px-2 py-0.5 text-[11px] font-semibold rounded bg-ungu/25 text-ungu">Roamer</span>
-                <span class="px-2 py-0.5 text-[11px] font-semibold rounded bg-ungu/25 text-ungu">Mid</span>
-              </div>
-            </div>
-
-            <div class="bg-dasar/70 border border-white/10 rounded-lg p-4 space-y-2">
-              <p class="text-xs text-slate-400">@KAPTEN2</p>
-              <h3 class="font-bold text-white">TIM 2</h3>
-              <p class="text-xs text-slate-400">Futsal • Menengah • Depok</p>
-              <p class="text-xs text-slate-300">Butuh 1 kiper untuk latihan rutin tiap akhir pekan.</p>
-              <div class="flex flex-wrap gap-1.5 pt-1">
-                <span class="px-2 py-0.5 text-[11px] font-semibold rounded bg-ungu/25 text-ungu">Kiper</span>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- Berita / Turnamen -->
-        <section class="bg-kartu border border-white/10 rounded-xl p-4 space-y-3">
-          <div class="flex items-center justify-between border-b border-white/10 pb-2">
-            <h2 class="font-extrabold tracking-wide text-white">BERITA / LOMBA TERDEKAT</h2>
-            <a href="/event_berita" class="text-xs text-ungu font-semibold hover:underline">Semua lomba</a>
-          </div>
-          <div class="bg-dasar/70 border border-white/10 rounded-lg p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-            <div>
-              <h3 class="font-bold text-sm text-white">Turnamen Futsal Jabodetabek</h3>
-              <p class="text-xs text-slate-400">20/12/2026 • Jakarta • Biaya Rp50.000 • Hadiah Rp3.000.000</p>
-            </div>
-            <span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-emerald-500/20 text-emerald-300 w-fit">
-              Dibuka
-            </span>
-          </div>
-        </section>
+    <div class="bg-[#070913]/80 border border-indigo-400/25 rounded-xl p-4 backdrop-blur-sm">
+      <div class="text-xs font-semibold uppercase tracking-wider text-indigo-300 mb-3">
+        Akses Cepat
       </div>
+      <div class="flex flex-col gap-2 text-sm">
 
-      <!-- Kolom Kanan -->
-      <div class="space-y-6">
-        <!-- Profil Singkat -->
-        <section class="bg-kartu border border-white/10 rounded-xl p-4 space-y-3">
-          <div class="flex items-center justify-between border-b border-white/10 pb-2">
-            <h2 class="font-extrabold tracking-wide text-white">PROFIL</h2>
-            <a href="/profil" class="text-xs text-ungu font-semibold hover:underline">Edit</a>
-          </div>
-          <div>
-            <p class="font-bold text-white">@USERNAME12</p>
-            <p class="text-xs text-slate-400">Futsal / Mobile Legends • Menengah • Jakarta</p>
-          </div>
-          <p class="text-xs text-slate-300 bg-dasar/70 border border-white/10 rounded-lg p-3">
-            Pemain fleksibel yang cari tim solid untuk latihan dan lomba.
-          </p>
-          <p class="text-xs text-slate-400">Tim aktif: <span class="text-white font-semibold">Tim ABC</span></p>
-        </section>
+        <a href="{{ url_for('lowongan.rekomendasi_untukku') if user_aktif else url_for('lowongan.daftar') }}"
+           class="flex items-center justify-between bg-white/[0.03] hover:bg-indigo-500/15 border border-white/10 hover:border-indigo-400/50 rounded-lg px-3.5 py-2.5 text-slate-100 transition">
+          <span class="flex items-center gap-2.5 font-medium">
+            <span>💼</span>
+            <span>Lowongan</span>
+          </span>
+          <span class="text-indigo-300 text-xs">{{ 'Rekomendasi →' if user_aktif else '→' }}</span>
+        </a>  
 
-        <!-- Teman -->
-        <!-- <section class="bg-kartu border border-white/10 rounded-xl p-4 space-y-3">
-          <h2 class="font-extrabold tracking-wide text-white border-b border-white/10 pb-2">TEMAN</h2>
-          <div class="space-y-2.5 text-xs">
-            <div class="bg-dasar/70 border border-white/10 rounded-lg p-2.5">
-              <p class="font-bold text-white">@TEMAN1</p>
-              <p class="text-slate-400">Valorant • Mahir • Terverifikasi</p>
-            </div>
-            <div class="bg-dasar/70 border border-white/10 rounded-lg p-2.5">
-              <p class="font-bold text-white">@TEMAN2</p>
-              <p class="text-slate-400">Futsal • Menengah</p>
-            </div>
-          </div>
-          <a href="profil.html" class="block text-center w-full py-2 rounded-lg bg-ungu text-white text-xs font-bold">
-            + Tambah Teman
-          </a> -->
-        <!-- </section> -->
+        <a href="{{ url_for('tim.cari') }}"
+           class="flex items-center justify-between bg-white/[0.03] hover:bg-indigo-500/15 border border-white/10 hover:border-indigo-400/50 rounded-lg px-3.5 py-2.5 text-slate-100 transition">
+          <span class="flex items-center gap-2.5 font-medium">
+            <span>🔍</span>
+            <span>Cari tim</span>
+          </span>
+          <span class="text-indigo-300 text-xs">→</span>
+        </a>
+
+        <a href="{{ url_for('lomba.daftar') }}"
+           class="flex items-center justify-between bg-white/[0.03] hover:bg-indigo-500/15 border border-white/10 hover:border-indigo-400/50 rounded-lg px-3.5 py-2.5 text-slate-100 transition">
+          <span class="flex items-center gap-2.5 font-medium">
+            <span>🏆</span>
+            <span>Info lomba</span>
+          </span>
+          <span class="text-indigo-300 text-xs">→</span>
+        </a>
+
       </div>
     </div>
-  </main>
-</body>
-</html>
+  </div>
+</section>
+
+<section class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
+  {% for label, kunci in [("Atlet", "atlet"), ("Tim", "tim"), ("Lowongan dibuka", "lowongan"), ("Lomba", "lomba")] %}
+    <div class="bg-kartu border rounded p-4">
+      <div class="text-2xl font-bold">{{ statistik[kunci] }}</div>
+      <div class="text-sm text-slate-500">{{ label }}</div>
+    </div>
+  {% endfor %}
+</section>
+
+<section>
+  <div class="flex justify-between items-baseline mb-3">
+    <h2 class="text-lg font-semibold">Lomba yang masih dibuka</h2>
+    <a href="{{ url_for('lomba.daftar') }}" class="text-sm underline">Semua lomba</a>
+  </div>
+
+  {% if lomba_aktif %}
+    <div class="grid sm:grid-cols-3 gap-3">
+      {% for lomba in lomba_aktif %}{{ kartu_lomba(lomba) }}{% endfor %}
+    </div>
+  {% else %}
+    <p class="text-slate-500 text-sm">
+      Belum ada lomba yang dibuka. Untuk data contoh, jalankan <code>python -m database.seed</code>.
+    </p>
+  {% endif %}
+</section>
+{% endblock %}

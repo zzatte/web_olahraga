@@ -1,0 +1,3 @@
+# Logika core/ dan database/ hanya memakai modul bawaan Python.
+# Flask dipakai untuk halaman web (app.py):
+flask>=3.1

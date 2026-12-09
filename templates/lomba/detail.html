@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% from "_komponen.html" import ringkasan_rating %}
+
+{#
+  Variabel dari route lomba.detail:
+  - lomba         : objek Turnamen (nama, olahraga, kategori, buka_daftar, tutup_daftar,
+                    tanggal_mulai, tanggal_selesai, online, lokasi, biaya, total_hadiah,
+                    link_daftar, deskripsi, status_persetujuan, catatan_admin)
+  - penyelenggara : objek Pengguna/Atlet pengirim lomba
+  - rating        : dict ringkasan rating penyelenggara
+  - tombol_daftar_aktif : bool, True jika tombol "Daftar sekarang" boleh aktif
+
+  Filter yang berguna: lomba | status_lomba, lomba | countdown
+#}
+
+{% block judul %}{{ lomba.nama }} — {{ nama_aplikasi }}{% endblock %}
+
+{% block isi %}
+{% if lomba.status_persetujuan != "disetujui" %}
+  <div class="pesan pesan-info rounded border px-3 py-2 text-sm mb-4">
+    {% if lomba.status_persetujuan == "menunggu" %}
+      Lomba ini menunggu persetujuan admin dan belum tampil untuk umum.
+    {% else %}
+      Lomba ini ditolak admin: {{ lomba.catatan_admin }}
+    {% endif %}
+  </div>
+{% endif %}
+
+<article class="bg-white border rounded p-6">
+  <div class="flex flex-wrap justify-between gap-3">
+    <div>
+      <h1 class="text-2xl font-bold">{{ lomba.nama }}</h1>
+      <p class="text-slate-500">{{ lomba.olahraga }} ({{ lomba.kategori }})</p>
+    </div>
+    <span class="text-sm border rounded px-2 py-0.5 h-fit">{{ lomba | status_lomba }}</span>
+  </div>
+
+  <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 mt-5 text-sm">
+    <div><dt class="text-slate-500">Pendaftaran</dt>
+         <dd>{{ rentang_tanggal(lomba.buka_daftar, lomba.tutup_daftar) }}</dd></div>
+    <div><dt class="text-slate-500">Pelaksanaan</dt>
+         <dd>{{ rentang_tanggal(lomba.tanggal_mulai, lomba.tanggal_selesai) }}</dd></div>
+    <div><dt class="text-slate-500">Lokasi</dt><dd>{{ lomba.lokasi }}</dd></div>
+    <div><dt class="text-slate-500">Biaya pendaftaran</dt><dd>{{ lomba.biaya | rupiah }}</dd></div>
+    <div><dt class="text-slate-500">Total hadiah</dt><dd>{{ lomba.total_hadiah | rupiah }}</dd></div>
+    <div><dt class="text-slate-500">Penyelenggara</dt>
+         <dd>
+           {% if penyelenggara.punya_profil() %}
+             <a href="{{ url_for('profil.publik', username=penyelenggara.username) }}" class="underline">{{ penyelenggara.nama }}</a>
+           {% else %}{{ penyelenggara.nama }}{% endif %}
+           <div>{{ ringkasan_rating(rating) }}</div>
+         </dd></div>
+  </dl>
+
+  {% if lomba.deskripsi %}<p class="mt-5 whitespace-pre-line">{{ lomba.deskripsi }}</p>{% endif %}
+
+  <div class="mt-6">
+    <p class="text-sm text-orange-600 mb-2">{{ lomba | countdown }}</p>
+    {% if tombol_daftar_aktif %}
+      <a href="{{ lomba.link_daftar }}" target="_blank" rel="noopener noreferrer"
+         class="inline-block bg-slate-800 text-white rounded px-5 py-2">Daftar sekarang</a>
+    {% else %}
+      <button disabled class="bg-slate-200 text-slate-500 rounded px-5 py-2 cursor-not-allowed">Pendaftaran tidak tersedia</button>
+    {% endif %}
+  </div>
+</article>
+
+<a href="{{ url_for('lomba.daftar') }}" class="inline-block mt-4 text-sm underline">← Semua lomba</a>
+{% endblock %}

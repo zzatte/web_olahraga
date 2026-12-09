@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{#
+  Variabel dari route profil.edit:
+  - isi_form            : dict {"nama","olahraga","posisi","level","kota","bio"}
+  - profil_baru         : bool, True jika user belum pernah mengisi profil
+  - posisi_per_olahraga : dict {"Futsal": ["Kiper", ...], ...}
+  - daftar_level        : list ["Pemula", "Menengah", "Mahir", "Pro"]
+  - daftar_kota         : list nama kota
+
+  Nama input yang dibaca route: nama, olahraga, posisi, level, kota, bio
+#}
+
+{% block judul %}{{ "Lengkapi profil" if profil_baru else "Edit profil" }} — {{ nama_aplikasi }}{% endblock %}
+
+{% block isi %}
+<div class="max-w-lg mx-auto bg-white border rounded p-6">
+  <h1 class="text-xl font-bold mb-1">{{ "Lengkapi profilmu" if profil_baru else "Edit profil" }}</h1>
+  <p class="text-sm text-slate-500 mb-4">
+    Profil dipakai untuk mencarikan tim yang cocok untukmu.
+    {% if profil_baru %}Boleh dilewati dulu, tapi rekomendasi tim belum bisa muncul.{% endif %}
+  </p>
+
+  <form method="post" class="space-y-3">
+    {{ csrf_input() }}
+    <label class="block">
+      <span class="text-sm">Nama</span>
+      <input name="nama" value="{{ isi_form.nama }}" required
+             class="mt-1 w-full border rounded px-3 py-2">
+    </label>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <label class="block">
+        <span class="text-sm">Olahraga / game</span>
+        <select name="olahraga" id="pilih-olahraga" required class="mt-1 w-full border rounded px-3 py-2">
+          <option value="">— pilih —</option>
+          {% for olahraga in posisi_per_olahraga %}
+            <option value="{{ olahraga }}" {% if olahraga == isi_form.olahraga %}selected{% endif %}>{{ olahraga }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="block">
+        <span class="text-sm">Posisi / role</span>
+        <select name="posisi" id="pilih-posisi" required class="mt-1 w-full border rounded px-3 py-2"
+                data-terpilih="{{ isi_form.posisi }}">
+          <option value="">— pilih olahraga dulu —</option>
+        </select>
+      </label>
+      <label class="block">
+        <span class="text-sm">Level</span>
+        <select name="level" required class="mt-1 w-full border rounded px-3 py-2">
+          <option value="">— pilih —</option>
+          {% for level in daftar_level %}
+            <option value="{{ level }}" {% if level == isi_form.level %}selected{% endif %}>{{ level }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="block">
+        <span class="text-sm">Kota</span>
+        <select name="kota" required class="mt-1 w-full border rounded px-3 py-2">
+          <option value="">— pilih —</option>
+          {% for kota in daftar_kota %}
+            <option value="{{ kota }}" {% if kota == isi_form.kota %}selected{% endif %}>{{ kota }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    </div>
+
+    <label class="block">
+      <span class="text-sm">Bio singkat</span>
+      <textarea name="bio" rows="3" maxlength="300"
+                class="mt-1 w-full border rounded px-3 py-2">{{ isi_form.bio }}</textarea>
+    </label>
+
+    <div class="flex gap-3">
+      <button type="submit" class="bg-slate-800 text-white rounded px-4 py-2">Simpan</button>
+      {% if profil_baru %}
+        <a href="{{ url_for('beranda') }}" class="px-4 py-2 text-slate-500">Lewati dulu</a>
+      {% endif %}
+    </div>
+  </form>
+</div>
+
+<script>
+  // Dropdown posisi berubah mengikuti olahraga yang dipilih.
+  // Data diambil dari Python (konstanta.OLAHRAGA) lewat filter tojson.
+  const POSISI = {{ posisi_per_olahraga | tojson }};
+  const pilihOlahraga = document.getElementById("pilih-olahraga");
+  const pilihPosisi = document.getElementById("pilih-posisi");
+
+  function isiPosisi() {
+    const terpilih = pilihPosisi.value || pilihPosisi.dataset.terpilih;
+    const daftar = POSISI[pilihOlahraga.value] || [];
+    pilihPosisi.innerHTML = '<option value="">— pilih —</option>';
+    for (const posisi of daftar) {
+      const opsi = new Option(posisi, posisi, false, posisi === terpilih);
+      pilihPosisi.add(opsi);
+    }
+  }
+  pilihOlahraga.addEventListener("change", isiPosisi);
+  isiPosisi();
+</script>
+{% endblock %}

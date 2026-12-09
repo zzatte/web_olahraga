@@ -1,12 +1,17 @@
+# Database & file upload (dibuat otomatis, jangan di-commit)
+data/
+uploads/
+
+# Python
 __pycache__/
-*.py[cod]
-*$py.class
-*.egg-info/
+*.pyc
 .venv/
 venv/
-env/
+
+# Rahasia
 .env
+
+# Editor / OS
+.vscode/
 .DS_Store
 Thumbs.db
-.vscode/
-config.py

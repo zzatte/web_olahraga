@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% from "_komponen.html" import kartu_lomba, pilihan %}
+
+{#
+  Variabel dari route lomba.daftar:
+  - daftar_lomba      : list objek Turnamen (hanya yang sudah disetujui admin)
+  - filter_aktif      : dict {"olahraga","kategori","tampilkan"}
+  - daftar_olahraga, daftar_kategori : list untuk dropdown
+  - pilihan_tampilkan : dict {nilai: teks}, contoh {"daftar": "Pendaftaran dibuka"}
+#}
+
+{% block judul %}Lomba — {{ nama_aplikasi }}{% endblock %}
+
+{% block isi %}
+<div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+  <h1 class="text-xl font-bold text-white">Info lomba & turnamen</h1>
+  {% if user_aktif %}
+    <a href="{{ url_for('lomba.tambah') }}" class="border border-white/20 hover:border-ungu text-slate-200 rounded px-3 py-1 text-sm">+ Tambah lomba</a>
+  {% endif %}
+</div>
+
+<form method="get" class="bg-kartu border border-white/10 rounded p-4 mb-4 grid grid-cols-2 sm:grid-cols-4 gap-3"">
+  {{ pilihan("olahraga", "Olahraga / game", daftar_olahraga, filter_aktif.olahraga) }}
+  {{ pilihan("kategori", "Kategori", daftar_kategori, filter_aktif.kategori) }}
+  <label class="block">
+    <span class="text-xs text-slate-400">Tampilkan</span>
+    <select name="tampilkan" class="mt-1 w-full bg-dasar text-slate-100 border border-white/15 rounded px-2 py-1.5">
+      {% for nilai, teks in pilihan_tampilkan.items() %}
+        <option value="{{ nilai }}" {% if nilai == filter_aktif.tampilkan %}selected{% endif %}>{{ teks }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <div class="flex items-end gap-2">
+    <button type="submit" class="bg-ungu hover:opacity-90 text-white font-semibold rounded-lg px-4 py-2 text-sm transition cursor-pointer">Cari</button>
+    <a href="{{ url_for('lomba.daftar') }}" class="text-sm text-slate-400 hover:text-slate-200 py-1.5">Reset</a>
+  </div>
+</form>
+
+{% if daftar_lomba %}
+  <div class="grid sm:grid-cols-2 gap-3">
+    {% for lomba in daftar_lomba %}{{ kartu_lomba(lomba) }}{% endfor %}
+  </div>
+{% else %}
+  <p class="text-slate-400">Tidak ada lomba yang cocok dengan filter ini.</p>
+{% endif %}
+{% endblock %}
