@@ -19,58 +19,58 @@
 
 {% block isi %}
 <div class="max-w-2xl mx-auto space-y-4">
-  <h1 class="text-xl font-bold">{{ "Lengkapi profilmu" if profil_baru else "Edit profil" }}</h1>
+  <h1 class="text-xl font-bold text-white">{{ "Lengkapi profilmu" if profil_baru else "Edit profil" }}</h1>
   {% if profil_baru %}
-    <p class="text-sm text-slate-500">
+    <p class="text-sm text-slate-400">
       Isi kotamu lalu tambahkan minimal satu olahraga. Boleh dilewati dulu, tapi rekomendasi tim belum bisa muncul.
-      <a href="{{ url_for('beranda') }}" class="underline">Lewati dulu</a>
+      <a href="{{ url_for('beranda') }}" class="text-ungu hover:text-indigo-400 underline transition">Lewati dulu</a>
     </p>
   {% endif %}
 
-  <section class="bg-white border rounded p-6">
-    <h2 class="font-semibold mb-3">1. Data diri</h2>
+  <section class="bg-kartu border border-white/10 rounded p-6">
+    <h2 class="font-semibold text-white mb-3">1. Data diri</h2>
     <form method="post" class="space-y-3">
       {{ csrf_input() }}
       <label class="block">
-        <span class="text-sm">Nama</span>
-        <input name="nama" value="{{ isi_form.nama }}" required class="mt-1 w-full border rounded px-3 py-2">
+        <span class="text-sm text-slate-300">Nama</span>
+        <input name="nama" value="{{ isi_form.nama }}" required class="mt-1 w-full bg-dasar border border-white/15 text-slate-100 rounded px-3 py-2">
       </label>
       <label class="block">
-        <span class="text-sm">Kota</span>
+        <span class="text-sm text-slate-300">Kota</span>
         <input name="kota" value="{{ isi_form.kota }}" list="saran-kota" required maxlength="40"
-               placeholder="Ketik kotamu" class="mt-1 w-full border rounded px-3 py-2">
+               placeholder="Ketik kotamu" class="mt-1 w-full bg-dasar border border-white/15 text-slate-100 placeholder-slate-500 rounded px-3 py-2">
         <datalist id="saran-kota">{% for k in saran_kota %}<option value="{{ k }}">{% endfor %}</datalist>
       </label>
       <label class="block">
-        <span class="text-sm">Bio singkat</span>
-        <textarea name="bio" rows="3" maxlength="300" class="mt-1 w-full border rounded px-3 py-2">{{ isi_form.bio }}</textarea>
+        <span class="text-sm text-slate-300">Bio singkat</span>
+        <textarea name="bio" rows="3" maxlength="300" class="mt-1 w-full bg-dasar border border-white/15 text-slate-100 rounded px-3 py-2">{{ isi_form.bio }}</textarea>
       </label>
-      <button type="submit" class="bg-slate-800 text-white rounded px-4 py-2">Simpan data diri</button>
+      <button type="submit" class="bg-ungu hover:bg-indigo-500 text-white font-medium rounded px-4 py-2 transition">Simpan data diri</button>
     </form>
   </section>
 
-  <section class="bg-white border rounded p-6">
-    <h2 class="font-semibold mb-1">2. Olahraga yang kamu mainkan</h2>
-    <p class="text-sm text-slate-500 mb-3">Boleh lebih dari satu, misalnya Futsal dan Mobile Legends. Olahraga utama tampil paling depan di profilmu.</p>
+  <section class="bg-kartu border border-white/10 rounded p-6">
+    <h2 class="font-semibold text-white mb-1">2. Olahraga yang kamu mainkan</h2>
+    <p class="text-sm text-slate-400 mb-3">Boleh lebih dari satu, misalnya Futsal dan Mobile Legends. Olahraga utama tampil paling depan di profilmu.</p>
 
     {% if daftar_profil %}
       <ul class="space-y-2 mb-4">
         {% for p in daftar_profil %}
-          <li class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
-            <span>
-              <strong>{{ p.olahraga }}</strong> · {{ p.posisi }} · {{ p.level }}
-              {% if p.utama %}<span class="text-xs border rounded px-1.5 ml-1">Utama</span>{% endif %}
+          <li class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2">
+            <span class="text-slate-300">
+              <strong class="text-white">{{ p.olahraga }}</strong> · {{ p.posisi }} · {{ p.level }}
+              {% if p.utama %}<span class="text-xs bg-ungu/20 border border-ungu/40 text-ungu rounded px-1.5 py-0.5 ml-1">Utama</span>{% endif %}
             </span>
             <span class="flex gap-3 text-xs">
               {% if not p.utama %}
                 <form method="post" action="{{ url_for('profil.olahraga_utama') }}">
                   {{ csrf_input() }}<input type="hidden" name="olahraga" value="{{ p.olahraga }}">
-                  <button class="underline">Jadikan utama</button>
+                  <button class="underline text-slate-300 hover:text-ungu transition">Jadikan utama</button>
                 </form>
               {% endif %}
               <form method="post" action="{{ url_for('profil.hapus_olahraga') }}">
                 {{ csrf_input() }}<input type="hidden" name="olahraga" value="{{ p.olahraga }}">
-                <button class="underline text-red-600">Hapus</button>
+                <button class="underline text-red-400 hover:text-red-300 transition">Hapus</button>
               </form>
             </span>
           </li>
@@ -83,7 +83,7 @@
       {{ pilihan("olahraga", "Olahraga / game", data_olahraga.keys(), teks_kosong="— pilih —", wajib=true, id="pilih-olahraga") }}
       {{ pilihan("posisi", "Posisi / role", [], teks_kosong="— pilih olahraga —", wajib=true, id="pilih-posisi") }}
       {{ pilihan("level", "Level / rank", [], teks_kosong="— pilih olahraga —", wajib=true, id="pilih-level") }}
-      <button type="submit" class="border rounded px-3 py-2 text-sm">Tambah / perbarui</button>
+      <button type="submit" class="border border-white/15 bg-white/5 hover:border-ungu hover:bg-ungu/10 text-slate-100 rounded px-3 py-2 text-sm font-medium transition">Tambah / perbarui</button>
     </form>
     <p class="text-xs text-slate-400 mt-2">Memilih olahraga yang sudah ada akan memperbarui posisi dan level-nya.</p>
   </section>

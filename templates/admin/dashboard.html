@@ -13,84 +13,84 @@
 
 {% block isi %}
 <div class="mb-6">
-  <h1 class="text-2xl font-bold text-slate-900">Dashboard Admin</h1>
-  <p class="text-sm text-slate-500">Statistik platform, verifikasi bukti prestasi, persetujuan lomba, dan kelola role.</p>
+  <h1 class="text-2xl font-bold text-white">Dashboard Admin</h1>
+  <p class="text-sm text-slate-400">Statistik platform, verifikasi bukti prestasi, persetujuan lomba, dan kelola role.</p>
 </div>
 
 <!-- Statistik dari core/statistik.py -->
 <section class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
-  <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
-    <div class="text-2xl font-extrabold text-slate-900">{{ ringkasan.total_pengguna }}</div>
-    <div class="text-xs text-slate-500">Total pengguna</div>
+  <div class="bg-kartu border border-white/10 rounded-xl p-4 shadow-sm">
+    <div class="text-2xl font-extrabold text-white">{{ ringkasan.total_pengguna }}</div>
+    <div class="text-xs text-slate-400">Total pengguna</div>
   </div>
-  <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
-    <div class="text-2xl font-extrabold text-slate-900">{{ ringkasan.total_atlet }}</div>
-    <div class="text-xs text-slate-500">Atlet berprofil</div>
+  <div class="bg-kartu border border-white/10 rounded-xl p-4 shadow-sm">
+    <div class="text-2xl font-extrabold text-white">{{ ringkasan.total_atlet }}</div>
+    <div class="text-xs text-slate-400">Atlet berprofil</div>
   </div>
-  <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+  <div class="bg-kartu border border-white/10 rounded-xl p-4 shadow-sm">
     <div class="text-2xl font-extrabold text-utama">{{ ringkasan.persen_terverifikasi }}%</div>
-    <div class="text-xs text-slate-500">Atlet terverifikasi</div>
+    <div class="text-xs text-slate-400">Atlet terverifikasi</div>
   </div>
-  <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
-    <div class="text-2xl font-extrabold text-slate-900">{{ ringkasan.pertemanan.get("diterima", 0) }}</div>
-    <div class="text-xs text-slate-500">Pertemanan aktif ({{ ringkasan.pertemanan.get("menunggu", 0) }} menunggu)</div>
+  <div class="bg-kartu border border-white/10 rounded-xl p-4 shadow-sm">
+    <div class="text-2xl font-extrabold text-white">{{ ringkasan.pertemanan.get("diterima", 0) }}</div>
+    <div class="text-xs text-slate-400">Pertemanan aktif ({{ ringkasan.pertemanan.get("menunggu", 0) }} menunggu)</div>
   </div>
 </section>
 
 <section class="grid md:grid-cols-3 gap-4 mb-8">
-  <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
-    <h2 class="font-semibold text-sm text-slate-800 mb-2">Pengguna per Role</h2>
+  <div class="bg-kartu border border-white/10 rounded-xl p-4 shadow-sm">
+    <h2 class="font-semibold text-sm text-slate-100 mb-2">Pengguna per Role</h2>
     <ul class="space-y-1 text-sm">
       {% for role, jumlah in ringkasan.per_role.items() %}
         <li class="flex justify-between">
-          <span class="capitalize text-slate-600">{{ role }}</span>
-          <span class="font-semibold">{{ jumlah }}</span>
+          <span class="capitalize text-slate-300">{{ role }}</span>
+          <span class="font-semibold text-white">{{ jumlah }}</span>
         </li>
       {% endfor %}
     </ul>
   </div>
 
-  <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
-    <h2 class="font-semibold text-sm text-slate-800 mb-2">Atlet per Olahraga</h2>
+  <div class="bg-kartu border border-white/10 rounded-xl p-4 shadow-sm">
+    <h2 class="font-semibold text-sm text-slate-100 mb-2">Atlet per Olahraga</h2>
     <ul class="space-y-1 text-sm max-h-40 overflow-y-auto">
       {% for olahraga, jumlah in ringkasan.per_olahraga.items() %}
         <li class="flex justify-between">
-          <span class="text-slate-600">{{ olahraga }}</span>
-          <span class="font-semibold">{{ jumlah }}</span>
+          <span class="text-slate-300">{{ olahraga }}</span>
+          <span class="font-semibold text-white">{{ jumlah }}</span>
         </li>
       {% else %}
-        <li class="text-slate-400">Belum ada data.</li>
+        <li class="text-slate-500">Belum ada data.</li>
       {% endfor %}
     </ul>
   </div>
 
-  <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
-    <h2 class="font-semibold text-sm text-slate-800 mb-2">Status Lomba</h2>
+  <div class="bg-kartu border border-white/10 rounded-xl p-4 shadow-sm">
+    <h2 class="font-semibold text-sm text-slate-100 mb-2">Status Lomba</h2>
     <ul class="space-y-1 text-sm">
       {% for status, jumlah in ringkasan.status_lomba.items() %}
         <li class="flex justify-between">
-          <span class="text-slate-600">{{ status }}</span>
-          <span class="font-semibold">{{ jumlah }}</span>
+          <span class="text-slate-300">{{ status }}</span>
+          <span class="font-semibold text-white">{{ jumlah }}</span>
         </li>
       {% else %}
-        <li class="text-slate-400">Belum ada lomba.</li>
+        <li class="text-slate-500">Belum ada lomba.</li>
       {% endfor %}
     </ul>
   </div>
 </section>
 
 <!-- Antrean Verifikasi Prestasi -->
-<section class="bg-white border border-slate-200 rounded-xl p-5 mb-6 shadow-sm">
-  <h2 class="font-bold text-slate-900 mb-3">Antrean Verifikasi Prestasi ({{ antrean_prestasi | length }})</h2>
+<section class="bg-kartu border border-white/10 rounded-xl p-5 mb-6 shadow-sm">
+  <h2 class="font-bold text-white mb-3">Antrean Verifikasi Prestasi ({{ antrean_prestasi | length }})</h2>
   {% if antrean_prestasi %}
     <div class="space-y-3">
       {% for item in antrean_prestasi %}
         {% set p = item[0] if item is iterable and item is not string else item %}
-        <div class="border border-slate-200 rounded-lg p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="border border-white/10 bg-dasar/40 rounded-lg p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <div class="font-semibold text-sm">{{ p.judul }} ({{ p.tahun }})</div>
+            <div class="font-semibold text-sm text-white">{{ p.judul }} ({{ p.tahun }})</div>
             {% if item is iterable and item is not string %}
-              <div class="text-xs text-slate-500">Oleh {{ item[1] }} (@{{ item[2] }})</div>
+              <div class="text-xs text-slate-400">Oleh {{ item[1] }} (@{{ item[2] }})</div>
             {% endif %}
             {% if p.file_bukti %}
               <a href="{{ url_for('verifikasi.lihat_bukti', prestasi_id=p.id) }}" target="_blank" class="text-xs text-utama underline">Lihat file bukti</a>
@@ -100,61 +100,61 @@
             <form method="post" action="{{ url_for('admin.putuskan_prestasi', prestasi_id=p.id) }}">
               {{ csrf_input() }}
               <input type="hidden" name="aksi" value="terverifikasi">
-              <button type="submit" class="bg-utama text-white text-xs rounded-lg px-3 py-1.5 font-medium">Setujui</button>
+              <button type="submit" class="bg-utama hover:bg-indigo-500 text-white text-xs rounded-lg px-3 py-1.5 font-medium">Setujui</button>
             </form>
             <form method="post" action="{{ url_for('admin.putuskan_prestasi', prestasi_id=p.id) }}" class="flex items-center gap-1">
               {{ csrf_input() }}
               <input type="hidden" name="aksi" value="ditolak">
-              <input name="catatan" placeholder="Alasan penolakan" required class="border rounded-lg px-2 py-1 text-xs">
-              <button type="submit" class="bg-red-600 text-white text-xs rounded-lg px-3 py-1.5 font-medium">Tolak</button>
+              <input name="catatan" placeholder="Alasan penolakan" required class="bg-dasar border border-white/15 text-slate-100 placeholder-slate-500 rounded-lg px-2 py-1 text-xs">
+              <button type="submit" class="bg-red-600 hover:bg-red-500 text-white text-xs rounded-lg px-3 py-1.5 font-medium">Tolak</button>
             </form>
           </div>
         </div>
       {% endfor %}
     </div>
   {% else %}
-    <p class="text-sm text-slate-500">Tidak ada prestasi yang menunggu verifikasi.</p>
+    <p class="text-sm text-slate-400">Tidak ada prestasi yang menunggu verifikasi.</p>
   {% endif %}
 </section>
 
 <!-- Antrean Persetujuan Lomba -->
-<section class="bg-white border border-slate-200 rounded-xl p-5 mb-6 shadow-sm">
-  <h2 class="font-bold text-slate-900 mb-3">Antrean Persetujuan Lomba ({{ antrean_lomba | length }})</h2>
+<section class="bg-kartu border border-white/10 rounded-xl p-5 mb-6 shadow-sm">
+  <h2 class="font-bold text-white mb-3">Antrean Persetujuan Lomba ({{ antrean_lomba | length }})</h2>
   {% if antrean_lomba %}
     <div class="space-y-3">
       {% for lomba in antrean_lomba %}
-        <div class="border border-slate-200 rounded-lg p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="border border-white/10 bg-dasar/40 rounded-lg p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <div class="font-semibold text-sm">{{ lomba.nama }}</div>
-            <div class="text-xs text-slate-500">{{ lomba.olahraga }} · {{ lomba.lokasi }} · {{ rentang_tanggal(lomba.tanggal_mulai, lomba.tanggal_selesai) }}</div>
+            <div class="font-semibold text-sm text-white">{{ lomba.nama }}</div>
+            <div class="text-xs text-slate-400">{{ lomba.olahraga }} · {{ lomba.lokasi }} · {{ rentang_tanggal(lomba.tanggal_mulai, lomba.tanggal_selesai) }}</div>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <form method="post" action="{{ url_for('admin.putuskan_lomba', turnamen_id=lomba.id) }}">
               {{ csrf_input() }}
               <input type="hidden" name="aksi" value="setujui">
-              <button type="submit" class="bg-utama text-white text-xs rounded-lg px-3 py-1.5 font-medium">Setujui</button>
+              <button type="submit" class="bg-utama hover:bg-indigo-500 text-white text-xs rounded-lg px-3 py-1.5 font-medium">Setujui</button>
             </form>
             <form method="post" action="{{ url_for('admin.putuskan_lomba', turnamen_id=lomba.id) }}" class="flex items-center gap-1">
               {{ csrf_input() }}
               <input type="hidden" name="aksi" value="tolak">
-              <input name="catatan" placeholder="Alasan tolak (opsional)" class="border rounded-lg px-2 py-1 text-xs">
-              <button type="submit" class="bg-red-600 text-white text-xs rounded-lg px-3 py-1.5 font-medium">Tolak</button>
+              <input name="catatan" placeholder="Alasan tolak (opsional)" class="bg-dasar border border-white/15 text-slate-100 placeholder-slate-500 rounded-lg px-2 py-1 text-xs">
+              <button type="submit" class="bg-red-600 hover:bg-red-500 text-white text-xs rounded-lg px-3 py-1.5 font-medium">Tolak</button>
             </form>
           </div>
         </div>
       {% endfor %}
     </div>
   {% else %}
-    <p class="text-sm text-slate-500">Tidak ada lomba yang menunggu persetujuan.</p>
+    <p class="text-sm text-slate-400">Tidak ada lomba yang menunggu persetujuan.</p>
   {% endif %}
 </section>
 
 <!-- Kelola Role Pengguna -->
-<section class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
-  <h2 class="font-bold text-slate-900 mb-3">Kelola Pengguna ({{ daftar_pengguna | length }})</h2>
+<section class="bg-kartu border border-white/10 rounded-xl p-5 shadow-sm">
+  <h2 class="font-bold text-white mb-3">Kelola Pengguna ({{ daftar_pengguna | length }})</h2>
   <div class="overflow-x-auto">
     <table class="w-full text-sm text-left">
-      <thead class="text-xs text-slate-500 border-b">
+      <thead class="text-xs text-slate-400 border-b border-white/10">
         <tr>
           <th class="py-2 pr-3">Nama</th>
           <th class="py-2 pr-3">Username</th>
@@ -162,25 +162,25 @@
           <th class="py-2">Ubah Role</th>
         </tr>
       </thead>
-      <tbody class="divide-y divide-slate-100">
+      <tbody class="divide-y divide-white/10">
         {% for u in daftar_pengguna %}
           <tr>
-            <td class="py-2 pr-3 font-medium">{{ u.nama }}</td>
-            <td class="py-2 pr-3 text-slate-500">@{{ u.username }}</td>
-            <td class="py-2 pr-3 capitalize">{{ u.role }}</td>
+            <td class="py-2 pr-3 font-medium text-white">{{ u.nama }}</td>
+            <td class="py-2 pr-3 text-slate-400">@{{ u.username }}</td>
+            <td class="py-2 pr-3 capitalize text-slate-300">{{ u.role }}</td>
             <td class="py-2">
               {% if u.id != user_aktif.id %}
                 <form method="post" action="{{ url_for('admin.ubah_role', user_id=u.id) }}" class="inline-flex items-center gap-1">
                   {{ csrf_input() }}
-                  <select name="role" class="border rounded px-2 py-1 text-xs">
+                  <select name="role" class="bg-dasar border border-white/15 text-slate-100 rounded px-2 py-1 text-xs">
                     {% for r in daftar_role %}
                       <option value="{{ r }}" {% if u.role == r %}selected{% endif %}>{{ r }}</option>
                     {% endfor %}
                   </select>
-                  <button type="submit" class="border border-slate-300 hover:bg-slate-100 rounded px-2 py-1 text-xs">Simpan</button>
+                  <button type="submit" class="border border-white/15 text-slate-200 hover:bg-white/10 rounded px-2 py-1 text-xs">Simpan</button>
                 </form>
               {% else %}
-                <span class="text-xs text-slate-400">Akun aktif</span>
+                <span class="text-xs text-slate-500">Akun aktif</span>
               {% endif %}
             </td>
           </tr>

@@ -13,54 +13,54 @@
 {% block isi %}
 <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
   <div>
-    <h1 class="text-xl font-bold text-slate-900">Cari atlet</h1>
-    <p class="text-sm text-slate-500">Temukan pemain atau rekan latihan berdasarkan olahraga, level, dan kota.</p>
+    <h1 class="text-xl font-bold text-white">Cari atlet</h1>
+    <p class="text-sm text-slate-400">Temukan pemain atau rekan latihan berdasarkan olahraga, level, dan kota.</p>
   </div>
 </div>
 
-<form method="get" id="form-filter" class="bg-white border border-slate-200 rounded-xl p-4 mb-5 shadow-sm grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+<form method="get" id="form-filter" class="bg-kartu border border-white/10 rounded-xl p-4 mb-5 shadow-sm grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
   <label class="block col-span-2 sm:col-span-3 lg:col-span-6">
-    <span class="text-xs font-medium text-slate-600">Kata kunci</span>
+    <span class="text-xs font-medium text-slate-300">Kata kunci</span>
     <input name="q" value="{{ filter_aktif.q }}" placeholder="Nama, username, posisi, atau bio atlet"
-           class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-utama/30 focus:border-utama">
+           class="mt-1 w-full bg-dasar border border-white/15 text-slate-100 placeholder-slate-500 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-ungu/30 focus:border-ungu">
   </label>
   {{ pilihan("olahraga", "Olahraga / game", daftar_olahraga, filter_aktif.olahraga, id="filter-olahraga") }}
   {{ pilihan("kategori", "Kategori", daftar_kategori, filter_aktif.kategori) }}
   {{ pilihan("kota", "Kota", daftar_kota, filter_aktif.kota) }}
   {{ pilihan("level", "Level minimal", daftar_level, filter_aktif.level) }}
   <div class="flex items-end gap-2 col-span-2 sm:col-span-1">
-    <button type="submit" class="bg-utama hover:bg-emerald-700 text-white rounded-lg px-4 py-1.5 text-sm font-medium transition">Cari</button>
-    <a href="{{ url_for('profil.cari') }}" class="text-sm text-slate-500 hover:text-slate-800 py-1.5 px-2">Reset</a>
+    <button type="submit" class="bg-ungu hover:bg-indigo-500 text-white rounded-lg px-4 py-1.5 text-sm font-medium transition">Cari</button>
+    <a href="{{ url_for('profil.cari') }}" class="text-sm text-slate-400 hover:text-white py-1.5 px-2 transition">Reset</a>
   </div>
 </form>
 
-<p class="text-sm text-slate-500 mb-3">{{ daftar_atlet | length }} atlet ditemukan</p>
+<p class="text-sm text-slate-400 mb-3">{{ daftar_atlet | length }} atlet ditemukan</p>
 
 {% if daftar_atlet %}
   <div class="grid sm:grid-cols-2 gap-3">
     {% for atlet in daftar_atlet %}
       <a href="{{ url_for('profil.publik', username=atlet.username) }}"
-         class="block bg-white border border-slate-200 hover:border-utama rounded-xl p-4 shadow-sm hover:shadow transition">
+         class="block bg-kartu border border-white/10 hover:border-ungu rounded-xl p-4 shadow-sm transition">
         <div class="flex items-start gap-3">
-          <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-800 font-bold text-sm flex items-center justify-center shrink-0">
+          <div class="w-10 h-10 rounded-full bg-ungu/20 text-ungu font-bold text-sm flex items-center justify-center shrink-0">
             {{ atlet.nama | inisial }}
           </div>
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2 flex-wrap">
-              <span class="font-semibold text-slate-900 truncate">{{ atlet.nama }}</span>
+              <span class="font-semibold text-white truncate">{{ atlet.nama }}</span>
               {% if atlet.terverifikasi %}
-                <span class="text-xs bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-medium">✓ Terverifikasi</span>
+                <span class="text-xs bg-emerald-500/15 text-emerald-300 border border-emerald-500/20 px-2 py-0.5 rounded-full font-medium">✓ Terverifikasi</span>
               {% endif %}
             </div>
-            <p class="text-xs text-slate-500">@{{ atlet.username }}</p>
+            <p class="text-xs text-slate-400">@{{ atlet.username }}</p>
             <div class="flex flex-wrap gap-1.5 mt-2 text-xs">
               {% for p in atlet.daftar_profil %}
-                <span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md">
+                <span class="bg-white/5 border border-white/10 text-slate-200 px-2 py-0.5 rounded-md">
                   <span class="font-medium">{{ p.olahraga }}</span> · {{ p.posisi }} ·
-                  <span class="text-amber-800">{{ p.level }}</span>
+                  <span class="text-amber-300">{{ p.level }}</span>
                 </span>
               {% endfor %}
-              <span class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md">{{ atlet.kota }}</span>
+              <span class="bg-white/5 border border-white/10 text-slate-400 px-2 py-0.5 rounded-md">{{ atlet.kota }}</span>
             </div>
           </div>
         </div>
@@ -68,7 +68,7 @@
     {% endfor %}
   </div>
 {% else %}
-  <div class="bg-white border border-dashed border-slate-300 rounded-xl p-8 text-center text-sm text-slate-500">
+  <div class="bg-kartu border border-dashed border-white/15 rounded-xl p-8 text-center text-sm text-slate-400">
     Belum ada atlet yang cocok dengan filter tersebut.
   </div>
 {% endif %}

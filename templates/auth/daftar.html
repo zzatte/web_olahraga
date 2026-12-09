@@ -12,52 +12,52 @@
 {% block judul %}Daftar — {{ nama_aplikasi }}{% endblock %}
 
 {% block isi %}
-<div class="max-w-sm mx-auto bg-white border rounded p-6">
-  <h1 class="text-xl font-bold mb-1">Buat akun</h1>
-  <p class="text-sm text-slate-500 mb-4">Gratis, untuk atlet olahraga & e-sport.</p>
+<div class="max-w-sm mx-auto bg-kartu border border-white/10 rounded p-6">
+  <h1 class="text-xl font-bold text-white mb-1">Buat akun</h1>
+  <p class="text-sm text-slate-400 mb-4">Gratis, untuk atlet olahraga & e-sport.</p>
 
   <form method="post" class="space-y-3">
     {{ csrf_input() }}
     <label class="block">
-      <span class="text-sm">Nama lengkap</span>
+      <span class="text-sm text-slate-300">Nama lengkap</span>
       <input name="nama" value="{{ isi_form.nama }}" required
-             class="mt-1 w-full border rounded px-3 py-2">
+             class="mt-1 w-full bg-dasar border border-white/15 text-slate-100 rounded px-3 py-2">
     </label>
     <label class="block">
-      <span class="text-sm">Username</span>
+      <span class="text-sm text-slate-300">Username</span>
       <input name="username" value="{{ isi_form.username }}" required
              minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+"
-             class="mt-1 w-full border rounded px-3 py-2">
+             class="mt-1 w-full bg-dasar border border-white/15 text-slate-100 rounded px-3 py-2">
       <span class="text-xs text-slate-400">3–20 karakter: huruf, angka, atau _</span>
     </label>
     <label class="block">
-      <span class="text-sm">Email</span>
+      <span class="text-sm text-slate-300">Email</span>
       <input name="email" type="email" value="{{ isi_form.email }}" required
-             class="mt-1 w-full border rounded px-3 py-2">
+             class="mt-1 w-full bg-dasar border border-white/15 text-slate-100 rounded px-3 py-2">
     </label>
     <label class="block">
-      <span class="text-sm">Password</span>
+      <span class="text-sm text-slate-300">Password</span>
       <input name="password" type="password" required minlength="8"
-             class="mt-1 w-full border rounded px-3 py-2">
+             class="mt-1 w-full bg-dasar border border-white/15 text-slate-100 rounded px-3 py-2">
       <span class="text-xs text-slate-400">Minimal 8 karakter, berisi huruf dan angka</span>
     </label>
     <label class="block">
-      <span class="text-sm">Ulangi password</span>
+      <span class="text-sm text-slate-300">Ulangi password</span>
       <input name="konfirmasi" type="password" required
-             class="mt-1 w-full border rounded px-3 py-2">
+             class="mt-1 w-full bg-dasar border border-white/15 text-slate-100 rounded px-3 py-2">
     </label>
-    <button type="submit" class="w-full bg-slate-800 text-white rounded py-2">Daftar</button>
+    <button type="submit" class="w-full bg-ungu hover:bg-indigo-500 text-white rounded py-2 transition">Daftar</button>
   </form>
 
   {% if google_aktif %}
     <div class="text-center text-xs text-slate-400 my-4">atau</div>
-    <a href="{{ url_for('auth.masuk_google') }}" class="block text-center border rounded py-2">
+    <a href="{{ url_for('auth.masuk_google') }}" class="block text-center border border-white/15 text-slate-200 hover:bg-white/5 rounded py-2 transition">
       Daftar dengan Google
     </a>
   {% endif %}
 
-  <p class="text-sm text-center mt-4">
-    Sudah punya akun? <a href="{{ url_for('auth.masuk') }}" class="underline">Masuk</a>
+  <p class="text-sm text-slate-400 text-center mt-4">
+    Sudah punya akun? <a href="{{ url_for('auth.masuk') }}" class="text-ungu underline hover:text-indigo-400">Masuk</a>
   </p>
 </div>
 {% endblock %}

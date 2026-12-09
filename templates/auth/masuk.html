@@ -12,20 +12,20 @@
 {% block judul %}Masuk — {{ nama_aplikasi }}{% endblock %}
 
 {% block isi %}
-<div class="max-w-sm mx-auto bg-white border rounded p-6">
-  <h1 class="text-xl font-bold mb-4">Masuk</h1>
+<div class="max-w-sm mx-auto bg-kartu border border-white/10 rounded p-6">
+  <h1 class="text-xl font-bold text-white mb-4">Masuk</h1>
 
   <form method="post" action="{{ url_for('auth.masuk', next=next) if next else url_for('auth.masuk') }}" class="space-y-3">
     {{ csrf_input() }}
     <label class="block">
-      <span class="text-sm">Username</span>
+      <span class="text-sm text-slate-300">Username</span>
       <input name="username" value="{{ username }}" required autofocus
-             class="mt-1 w-full border rounded px-3 py-2">
+             class="mt-1 w-full bg-dasar border border-white/15 text-slate-100 rounded px-3 py-2">
     </label>
     <label class="block">
-      <span class="text-sm">Password</span>
+      <span class="text-sm text-slate-300">Password</span>
       <input name="password" type="password" required
-             class="mt-1 w-full border rounded px-3 py-2">
+             class="mt-1 w-full bg-dasar border border-white/15 text-slate-100 rounded px-3 py-2">
     </label>
     <div class="flex justify-between items-center text-sm">
       <label class="flex items-center gap-2">
@@ -34,12 +34,12 @@
       </label>
       <a href="{{ url_for('auth.lupa_password') }}" class="underline">Lupa password?</a>
     </div>
-    <button type="submit" class="w-full bg-slate-800 text-white rounded py-2">Masuk</button>
+    <button type="submit" class="w-full bg-ungu hover:bg-indigo-500 text-white font-medium rounded py-2 transition">Masuk</button>
   </form>
 
   {% if google_aktif %}
     <div class="text-center text-xs text-slate-400 my-4">atau</div>
-    <a id="tombol-google" class="block text-center border rounded py-2"
+    <a id="tombol-google" class="block text-center border border-white/15 text-slate-200 hover:bg-white/5 rounded py-2 transition"
        href="{{ url_for('auth.masuk_google', next=next) if next else url_for('auth.masuk_google') }}">
       Masuk dengan Google
     </a>
@@ -55,8 +55,8 @@
     </script>
   {% endif %}
 
-  <p class="text-sm text-center mt-4">
-    Belum punya akun? <a href="{{ url_for('auth.daftar') }}" class="underline">Daftar</a>
+  <p class="text-sm text-slate-400 text-center mt-4">
+    Belum punya akun? <a href="{{ url_for('auth.daftar') }}" class="text-ungu underline hover:text-indigo-400">Daftar</a>
   </p>
 </div>
 {% endblock %}

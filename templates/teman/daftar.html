@@ -16,14 +16,14 @@
 
 {% block isi %}
 {% set kembali = url_for('teman.daftar') %}
-<h1 class="text-xl font-bold mb-4">Teman</h1>
+<h1 class="text-xl font-bold text-white mb-4">Teman</h1>
 
 <div class="grid lg:grid-cols-3 gap-4">
   <div class="lg:col-span-2 space-y-4">
 
     {% if permintaan_masuk %}
-      <section class="bg-white border rounded p-6">
-        <h2 class="font-semibold mb-3">Permintaan pertemanan ({{ permintaan_masuk | length }})</h2>
+      <section class="bg-kartu border border-white/10 rounded p-6">
+        <h2 class="font-semibold text-white mb-3">Permintaan pertemanan ({{ permintaan_masuk | length }})</h2>
         <ul class="space-y-3">
           {% for orang in permintaan_masuk %}
             <li class="flex flex-wrap items-center justify-between gap-2">
@@ -35,8 +35,8 @@
       </section>
     {% endif %}
 
-    <section class="bg-white border rounded p-6">
-      <h2 class="font-semibold mb-3">Teman saya ({{ daftar_teman | length }})</h2>
+    <section class="bg-kartu border border-white/10 rounded p-6">
+      <h2 class="font-semibold text-white mb-3">Teman saya ({{ daftar_teman | length }})</h2>
       {% if daftar_teman %}
         <ul class="space-y-3">
           {% for orang in daftar_teman %}
@@ -50,13 +50,13 @@
           {% endfor %}
         </ul>
       {% else %}
-        <p class="text-sm text-slate-500">Belum punya teman. Coba lihat saran di samping, atau cari lewat halaman tim.</p>
+        <p class="text-sm text-slate-400">Belum punya teman. Coba lihat saran di samping, atau cari lewat halaman tim.</p>
       {% endif %}
     </section>
 
     {% if permintaan_terkirim %}
-      <section class="bg-white border rounded p-6">
-        <h2 class="font-semibold mb-3">Menunggu jawaban ({{ permintaan_terkirim | length }})</h2>
+      <section class="bg-kartu border border-white/10 rounded p-6">
+        <h2 class="font-semibold text-white mb-3">Menunggu jawaban ({{ permintaan_terkirim | length }})</h2>
         <ul class="space-y-3">
           {% for orang in permintaan_terkirim %}
             <li class="flex flex-wrap items-center justify-between gap-2">
@@ -69,8 +69,8 @@
     {% endif %}
   </div>
 
-  <aside class="bg-white border rounded p-6 h-fit">
-    <h2 class="font-semibold mb-3">Orang yang mungkin kamu kenal</h2>
+  <aside class="bg-kartu border border-white/10 rounded p-6 h-fit">
+    <h2 class="font-semibold text-white mb-3">Orang yang mungkin kamu kenal</h2>
     {% if saran %}
       <ul class="space-y-4">
         {% for orang, skor, alasan in saran %}
@@ -81,9 +81,9 @@
         {% endfor %}
       </ul>
     {% else %}
-      <p class="text-sm text-slate-500">
+      <p class="text-sm text-slate-400">
         Belum ada saran.
-        {% if not user_aktif.punya_profil() %}<a href="{{ url_for('profil.edit') }}" class="underline">Lengkapi profil</a> supaya saran lebih tepat.{% endif %}
+        {% if not user_aktif.punya_profil() %}<a href="{{ url_for('profil.edit') }}" class="text-ungu hover:text-indigo-400 underline">Lengkapi profil</a> supaya saran lebih tepat.{% endif %}
       </p>
     {% endif %}
   </aside>

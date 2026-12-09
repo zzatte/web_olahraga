@@ -15,38 +15,38 @@
 
 {% block isi %}
 <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-  <h1 class="text-xl font-bold">Lowongan pemain</h1>
+  <h1 class="text-xl font-bold text-white">Lowongan pemain</h1>
   {% if user_aktif %}
-    <a href="{{ url_for('lowongan.rekomendasi_untukku') }}" class="border rounded px-3 py-1 text-sm">Rekomendasi untukku</a>
+    <a href="{{ url_for('lowongan.rekomendasi_untukku') }}" class="border border-white/15 text-slate-200 hover:border-ungu rounded px-3 py-1 text-sm transition">Rekomendasi untukku</a>
   {% endif %}
 </div>
 
-<form method="get" id="form-filter" class="bg-white border rounded p-4 mb-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+<form method="get" id="form-filter" class="bg-kartu border border-white/10 rounded p-4 mb-2 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 items-end">
   {{ pilihan("olahraga", "Olahraga / game", daftar_olahraga, filter_aktif.olahraga, id="filter-olahraga") }}
   {{ pilihan("kategori", "Kategori", daftar_kategori, filter_aktif.kategori) }}
   <label class="block">
-    <span class="text-xs text-slate-500">Kota tim</span>
-    <input name="kota" value="{{ filter_aktif.kota }}" list="saran-kota" placeholder="Semua" class="mt-1 w-full border rounded px-2 py-1.5">
+    <span class="text-xs text-slate-400">Kota tim</span>
+    <input name="kota" value="{{ filter_aktif.kota }}" list="saran-kota" placeholder="Semua" class="mt-1 w-full h-[42px] bg-kartu border border-white/15 text-slate-100 text-white placeholder-slate-400 [color-scheme:dark] rounded px-2 py-1.5 focus:outline-none focus:border-ungu">
     <datalist id="saran-kota">{% for k in saran_kota %}<option value="{{ k }}">{% endfor %}</datalist>
   </label>
   {{ pilihan("posisi", "Posisi", daftar_posisi, filter_aktif.posisi,
              teks_kosong="Semua" if daftar_posisi else "Pilih olahraga dulu") }}
   {{ pilihan("level", "Level / rank saya", daftar_level, filter_aktif.level,
              teks_kosong="Semua" if daftar_level else "Pilih olahraga dulu") }}
-  <div class="flex items-end gap-2">
-    <button type="submit" class="bg-slate-800 text-white rounded px-3 py-1.5 text-sm">Cari</button>
-    <a href="{{ url_for('lowongan.daftar') }}" class="text-sm text-slate-500 py-1.5">Reset</a>
+  <div class="flex items-center gap-2 col-span-2 sm:col-span-1">
+    <button type="submit" class="h-[42px] bg-ungu hover:bg-indigo-500 text-white rounded px-4 text-sm font-medium inline-flex items-center justify-center transition">Cari</button>
+    <a href="{{ url_for('lowongan.daftar') }}" class="h-[42px] text-sm text-slate-400 hover:text-white px-2 inline-flex items-center transition">Reset</a>
   </div>
 </form>
-<p class="text-xs text-slate-500 -mt-2 mb-4">"Level saya": hanya tampilkan lowongan yang syarat levelnya bisa kamu penuhi.</p>
+<p class="text-xs text-slate-400 mb-4">"Level saya": hanya tampilkan lowongan yang syarat levelnya bisa kamu penuhi.</p>
 
-<p class="text-sm text-slate-500 mb-3">{{ daftar_lowongan | length }} lowongan</p>
+<p class="text-sm text-slate-400 mb-3">{{ daftar_lowongan | length }} lowongan</p>
 {% if daftar_lowongan %}
   <div class="grid sm:grid-cols-2 gap-3">
     {% for low in daftar_lowongan %}{{ kartu_lowongan(low, skor.get(low.id), status_lamaran=status_lamaran.get(low.id), kembali=request.full_path) }}{% endfor %}
   </div>
 {% else %}
-  <p class="text-slate-500">Tidak ada lowongan yang cocok dengan filter ini.</p>
+  <p class="text-slate-400">Tidak ada lowongan yang cocok dengan filter ini.</p>
 {% endif %}
 
 <script>
