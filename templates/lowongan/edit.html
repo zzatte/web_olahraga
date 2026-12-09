@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "_komponen.html" import pilihan with context %}
+
+{# Variabel: low (objek Lowongan; low.tim = objek Tim), daftar_posisi, daftar_level (list).
+   Nama input: posisi, level_min, jumlah, deskripsi #}
+
+{% block judul %}Ubah lowongan — {{ low.tim.nama }}{% endblock %}
+
+{% block isi %}
+<div class="max-w-md mx-auto bg-white border rounded p-6">
+  <h1 class="text-xl font-bold mb-1">Ubah lowongan</h1>
+  <p class="text-sm text-slate-500 mb-4">{{ low.tim.nama }} · {{ low.tim.olahraga }}</p>
+  <form method="post" class="grid grid-cols-2 gap-3">
+    {{ csrf_input() }}
+    {{ pilihan("posisi", "Posisi", daftar_posisi, low.posisi, teks_kosong="—", wajib=true) }}
+    {{ pilihan("level_min", "Level / rank minimal", daftar_level, low.level_min, teks_kosong="—", wajib=true) }}
+    <label class="block"><span class="text-xs text-slate-500">Jumlah</span>
+      <input name="jumlah" type="number" min="1" max="20" value="{{ low.jumlah }}" required class="mt-1 w-full border rounded px-2 py-1.5"></label>
+    <label class="block col-span-2"><span class="text-xs text-slate-500">Keterangan</span>
+      <input name="deskripsi" value="{{ low.deskripsi }}" class="mt-1 w-full border rounded px-2 py-1.5"></label>
+    <div class="col-span-2 flex gap-3">
+      <button class="bg-slate-800 text-white rounded px-4 py-2">Simpan</button>
+      <a href="{{ url_for('tim.detail', tim_id=low.tim.id) }}" class="px-4 py-2 text-slate-500">Batal</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

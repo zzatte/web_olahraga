@@ -26,18 +26,25 @@ def _cocok(nilai_data, nilai_filter):
     return nilai_data.lower() == nilai_filter.lower()
 
 
-def _level_cukup(level_data, level_filter):
-    """True jika level data >= level filter (Mahir lolos filter Menengah)."""
+def _level_cukup(level_data, level_filter, olahraga):
+    """True jika level data >= level filter (Mahir lolos filter Menengah,
+    Mythic lolos filter Epic). Level dibandingkan dalam olahraga yang sama;
+    level yang bukan milik olahraga itu dianggap tidak cocok."""
     if not level_filter:
         return True
-    return konstanta.indeks_level(level_data) >= konstanta.indeks_level(level_filter)
+    pilihan = konstanta.daftar_level(olahraga)
+    if level_filter not in pilihan or level_data not in pilihan:
+        return False
+    return (konstanta.indeks_level(level_data, olahraga)
+            >= konstanta.indeks_level(level_filter, olahraga))
 
 
 def filter_tim(daftar_tim, olahraga=None, kota=None, level=None,
                posisi=None, daftar_lowongan=None, kategori=None):
     """Menyaring tim sesuai filter.
 
-    - level  : tim dengan level >= level yang dipilih
+    - level  : tim dengan level >= level yang dipilih (level/rank milik
+               olahraga tim; dipakai bersama filter olahraga)
     - posisi : hanya tim yang SEDANG mencari posisi itu (punya lowongan
                terbuka), sehingga butuh daftar_lowongan.
 
@@ -60,7 +67,7 @@ def filter_tim(daftar_tim, olahraga=None, kota=None, level=None,
             continue
         if not _cocok(tim.kota, kota):
             continue
-        if not _level_cukup(tim.level, level):
+        if not _level_cukup(tim.level, level, tim.olahraga):
             continue
         if tim_butuh_posisi is not None and tim.id not in tim_butuh_posisi:
             continue
@@ -87,7 +94,8 @@ def filter_lowongan(daftar_lowongan, olahraga=None, kota=None, level=None,
             continue
         if not _cocok(low.posisi, posisi):
             continue
-        if level and konstanta.indeks_level(low.level_min) > konstanta.indeks_level(level):
+        # Level SAYA harus >= syarat minimal lowongan
+        if level and not _level_cukup(level, low.level_min, low.tim.olahraga):
             continue
         hasil.append(low)
     return hasil
@@ -150,26 +158,30 @@ def filter_atlet(daftar_atlet, olahraga=None, kategori=None, kota=None,
     """Menyaring daftar atlet berdasarkan olahraga, kategori, kota, level,
     dan kata kunci (nama, username, posisi, atau bio).
 
-    Konsep DDP 1: parameter default, perulangan for + continue, dan pencarian teks.
+    Satu atlet bisa main beberapa olahraga, jadi atlet lolos jika MINIMAL
+    SATU profil olahraganya cocok dengan filter olahraga, kategori, dan level.
+
+    Konsep DDP 1: parameter default, perulangan for + continue,
+    fungsi any() pada list, dan pencarian teks.
     """
     kata = (kata_kunci or "").lower().strip()
     hasil = []
     for atlet in daftar_atlet:
-        if not _cocok(atlet.olahraga, olahraga):
-            continue
-        if not _cocok(atlet.kategori, kategori):
-            continue
         if not _cocok(atlet.kota, kota):
             continue
-        if not _level_cukup(atlet.level, level):
+        profil_cocok = [
+            p for p in atlet.daftar_profil
+            if _cocok(p.olahraga, olahraga)
+            and _cocok(p.kategori, kategori)
+            and _level_cukup(p.level, level, p.olahraga if olahraga else None)
+        ]
+        if not profil_cocok:
             continue
         if kata:
-            teks_atlet = " ".join([
-                atlet.nama,
-                atlet.username,
-                atlet.posisi,
-                atlet.bio,
-            ]).lower()
+            teks_atlet = " ".join(
+                [atlet.nama, atlet.username, atlet.bio or ""]
+                + [p.posisi for p in atlet.daftar_profil]
+            ).lower()
             if kata not in teks_atlet:
                 continue
         hasil.append(atlet)

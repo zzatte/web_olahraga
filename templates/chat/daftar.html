@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% from "_komponen.html" import baris_orang with context %}
+
+{#
+  Variabel dari route chat.daftar:
+  - percakapan : list tuple (lawan, data); data = {"terakhir": objek Pesan, "belum_dibaca": int}
+  - teman_lain : list teman yang belum pernah diajak chat
+  Filter: {{ teks_waktu | waktu_chat }} -> "13:45" (hari ini) atau "3 Des"
+#}
+
+{% block judul %}Chat — {{ nama_aplikasi }}{% endblock %}
+
+{% block isi %}
+<h1 class="text-xl font-bold mb-4">Chat</h1>
+<div class="grid lg:grid-cols-3 gap-4">
+  <section class="lg:col-span-2 bg-white border rounded divide-y">
+    {% for lawan, data in percakapan %}
+      <a href="{{ url_for('chat.percakapan', username=lawan.username) }}" class="flex justify-between gap-3 p-4 hover:bg-slate-50">
+        <div class="min-w-0">
+          <div class="font-medium">{{ lawan.nama }}</div>
+          <div class="text-sm text-slate-500 truncate">
+            {% if data.terakhir.pengirim_id == user_aktif.id %}Kamu: {% endif %}{{ data.terakhir.isi }}
+          </div>
+        </div>
+        <div class="text-right text-xs text-slate-500 whitespace-nowrap">
+          {{ data.terakhir.dibuat | waktu_chat }}
+          {% if data.belum_dibaca %}<div class="badge-angka bg-red-600 text-white rounded-full px-1.5 mt-1 inline-block">{{ data.belum_dibaca }}</div>{% endif %}
+        </div>
+      </a>
+    {% else %}
+      <p class="p-4 text-sm text-slate-500">Belum ada percakapan.</p>
+    {% endfor %}
+  </section>
+  <aside class="bg-white border rounded p-4 h-fit">
+    <h2 class="font-semibold mb-3">Mulai chat</h2>
+    {% for orang in teman_lain %}
+      <div class="flex justify-between items-center gap-2 mb-3">
+        {{ baris_orang(orang) }}
+        <a href="{{ url_for('chat.percakapan', username=orang.username) }}" class="text-sm border rounded px-3 py-1">Chat</a>
+      </div>
+    {% else %}
+      <p class="text-sm text-slate-500">Chat hanya bisa dengan teman. <a href="{{ url_for('teman.daftar') }}" class="underline">Cari teman</a></p>
+    {% endfor %}
+  </aside>
+</div>
+{% endblock %}

@@ -1,29 +1,37 @@
 -- ============================================================
 -- schema.sql — Struktur tabel database SportLink (SQLite)
--- Tanggal disimpan sebagai TEXT berformat 'YYYY-MM-DD'.
--- Jika menambah kolom baru, daftarkan juga di KOLOM_TAMBAHAN
--- (database/koneksi.py) supaya database lama ikut diperbarui.
+-- Tanggal disimpan sebagai TEXT berformat 'YYYY-MM-DD'
+-- (waktu: 'YYYY-MM-DD HH:MM:SS', zona WIB).
+-- Database lama diperbarui otomatis oleh database/koneksi.py.
 -- ============================================================
 
 CREATE TABLE IF NOT EXISTS users (
     id            INTEGER PRIMARY KEY AUTOINCREMENT,
-    username      TEXT    NOT NULL UNIQUE,
+    username      TEXT    NOT NULL UNIQUE,      -- unik tanpa beda huruf besar/kecil (lihat index)
     email         TEXT    NOT NULL UNIQUE,
     nama          TEXT    NOT NULL,
-    password_hash TEXT    NOT NULL DEFAULT '',    -- kosong untuk akun Google
+    password_hash TEXT    NOT NULL DEFAULT '',  -- kosong untuk akun Google
     role          TEXT    NOT NULL DEFAULT 'atlet',   -- atlet / penyelenggara / admin
-    google_id     TEXT,                               -- diisi jika login dengan Google
+    google_id     TEXT,                         -- diisi jika akun terhubung ke Google
     dibuat        TEXT    NOT NULL DEFAULT (date('now'))
 );
 
--- Satu user punya maksimal satu profil atlet
+-- Data profil umum atlet (satu baris per user)
 CREATE TABLE IF NOT EXISTS profil_atlet (
-    user_id   INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
-    olahraga  TEXT NOT NULL,
-    posisi    TEXT NOT NULL,
-    level     TEXT NOT NULL,
-    kota      TEXT NOT NULL,
-    bio       TEXT DEFAULT ''
+    user_id  INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    kota     TEXT NOT NULL,
+    bio      TEXT DEFAULT ''
+);
+
+-- Olahraga yang dimainkan atlet (BOLEH LEBIH DARI SATU per user)
+CREATE TABLE IF NOT EXISTS profil_olahraga (
+    id        INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id   INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    olahraga  TEXT    NOT NULL,
+    posisi    TEXT    NOT NULL,
+    level     TEXT    NOT NULL,                 -- level umum atau rank e-sport
+    utama     INTEGER NOT NULL DEFAULT 0,       -- 1 = olahraga utama
+    UNIQUE (user_id, olahraga)
 );
 
 CREATE TABLE IF NOT EXISTS prestasi (
@@ -85,6 +93,26 @@ CREATE TABLE IF NOT EXISTS lowongan (
     dibuat     TEXT    NOT NULL DEFAULT (date('now'))
 );
 
+-- Kapten mengundang atlet; baris dihapus saat diterima/ditolak
+CREATE TABLE IF NOT EXISTS undangan_tim (
+    id       INTEGER PRIMARY KEY AUTOINCREMENT,
+    tim_id   INTEGER NOT NULL REFERENCES tim(id) ON DELETE CASCADE,
+    user_id  INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    dibuat   TEXT    NOT NULL,
+    UNIQUE (tim_id, user_id)
+);
+
+-- Atlet melamar lowongan; kapten menerima/menolak
+CREATE TABLE IF NOT EXISTS lamaran (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    lowongan_id  INTEGER NOT NULL REFERENCES lowongan(id) ON DELETE CASCADE,
+    user_id      INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    pesan        TEXT    DEFAULT '',
+    status       TEXT    NOT NULL DEFAULT 'menunggu',   -- menunggu / diterima / ditolak
+    dibuat       TEXT    NOT NULL,
+    UNIQUE (lowongan_id, user_id)
+);
+
 CREATE TABLE IF NOT EXISTS turnamen (
     id               INTEGER PRIMARY KEY AUTOINCREMENT,
     nama             TEXT    NOT NULL,
@@ -100,7 +128,6 @@ CREATE TABLE IF NOT EXISTS turnamen (
     total_hadiah     INTEGER NOT NULL DEFAULT 0,
     link_daftar      TEXT    DEFAULT '',
     deskripsi        TEXT    DEFAULT '',
-    -- Lomba dari atlet biasa harus disetujui admin dulu sebelum tampil
     status_persetujuan TEXT  NOT NULL DEFAULT 'disetujui',  -- menunggu / disetujui / ditolak
     catatan_admin      TEXT  DEFAULT ''
 );
@@ -126,4 +153,23 @@ CREATE TABLE IF NOT EXISTS pertemanan (
     dibuat       TEXT    NOT NULL DEFAULT (date('now')),
     UNIQUE (pengirim_id, penerima_id),
     CHECK (pengirim_id != penerima_id)
+);
+
+-- Chat antar teman
+CREATE TABLE IF NOT EXISTS pesan (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    pengirim_id  INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    penerima_id  INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    isi          TEXT    NOT NULL,
+    dibuat       TEXT    NOT NULL,                     -- 'YYYY-MM-DD HH:MM:SS' WIB
+    dibaca       INTEGER NOT NULL DEFAULT 0
+);
+
+-- Token "Lupa password" (yang disimpan hanya HASH-nya)
+CREATE TABLE IF NOT EXISTS reset_password (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id      INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    token_hash   TEXT    NOT NULL UNIQUE,
+    kedaluwarsa  TEXT    NOT NULL,                     -- 'YYYY-MM-DD HH:MM:SS' WIB
+    dipakai      INTEGER NOT NULL DEFAULT 0
 );

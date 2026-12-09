@@ -54,3 +54,10 @@ def tambah_review(kon, penulis_id, target_jenis, target_id, bintang, komentar=""
 def ringkasan_untuk(kon, target_jenis, target_id):
     """Shortcut: langsung dapat dictionary ringkasan rating."""
     return rating.ringkasan_rating(review_untuk(kon, target_jenis, target_id))
+
+
+def review_dengan_penulis(kon, target_jenis, target_id):
+    """[(review, penulis), ...] untuk ditampilkan di halaman, terbaru dulu."""
+    from database import query_pengguna
+    return [(r, query_pengguna.ambil_pengguna(kon, r.penulis_id))
+            for r in review_untuk(kon, target_jenis, target_id)]

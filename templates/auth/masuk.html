@@ -27,10 +27,13 @@
       <input name="password" type="password" required
              class="mt-1 w-full border rounded px-3 py-2">
     </label>
-    <label class="flex items-center gap-2 text-sm">
-      <input type="checkbox" name="ingat" value="1" id="ingat">
-      Ingat saya (30 hari)
-    </label>
+    <div class="flex justify-between items-center text-sm">
+      <label class="flex items-center gap-2">
+        <input type="checkbox" name="ingat" value="1" id="ingat">
+        Ingat saya (30 hari)
+      </label>
+      <a href="{{ url_for('auth.lupa_password') }}" class="underline">Lupa password?</a>
+    </div>
     <button type="submit" class="w-full bg-slate-800 text-white rounded py-2">Masuk</button>
   </form>
 

@@ -14,6 +14,11 @@ Halaman:
     /masuk/google           mengarahkan ke halaman login Google
     /masuk/google/kembali   Google mengembalikan user ke sini
     /daftar/google          pilih username untuk akun Google baru
+    /lupa-password          minta link reset password lewat email
+    /reset-password/<token> buat password baru
+
+Keamanan: akun Google TIDAK ditautkan otomatis ke akun yang emailnya sama.
+Penautan hanya bisa dilakukan dari halaman Akun setelah login.
 
 Konsep DDP 1:
 - Blueprint = kumpulan route satu fitur
@@ -24,7 +29,8 @@ Konsep DDP 1:
 from flask import (Blueprint, current_app, flash, g, redirect, render_template,
                    request, session, url_for)
 
-from core import auth, google_oauth
+import config
+from core import auth, google_oauth, kirim_email
 from database import query_pengguna
 from routes.bantuan import alamat_aman, ambil_db, keluarkan_sesi, masukkan_sesi
 
@@ -169,25 +175,33 @@ def google_kembali():
 
     kon = ambil_db()
     ingat = session.get("google_ingat", False)
+    pemilik = query_pengguna.ambil_pengguna_by_google(kon, profil_google["google_id"])
 
-    # 1) Sudah pernah masuk dengan Google ini?
-    pengguna = query_pengguna.ambil_pengguna_by_google(kon, profil_google["google_id"])
+    # A) Mode "Hubungkan Google" dari halaman Akun (user SUDAH login)
+    if session.pop("google_hubungkan", False) and g.user:
+        if pemilik and pemilik.id != g.user.id:
+            flash("Akun Google ini sudah terhubung ke akun lain.", "error")
+        else:
+            query_pengguna.tautkan_google(kon, g.user.id, profil_google["google_id"])
+            flash("Akun Google berhasil dihubungkan.", "sukses")
+        return redirect(url_for("akun.pengaturan"))
 
-    # 2) Belum, tapi emailnya sama dengan akun username yang sudah ada?
-    #    -> tautkan, karena Google sudah memverifikasi pemilik email itu
-    if pengguna is None:
-        pengguna = query_pengguna.ambil_pengguna_by_email(kon, profil_google["email"])
-        if pengguna:
-            query_pengguna.tautkan_google(kon, pengguna.id, profil_google["google_id"])
-            flash("Akun Google berhasil ditautkan ke akunmu.", "info")
-
-    if pengguna:
+    # B) Sudah pernah terhubung -> langsung masuk
+    if pemilik:
         tujuan = session.get("tujuan_setelah_masuk")   # baca sebelum session dikosongkan
-        masukkan_sesi(pengguna, ingat)
-        flash(f"Halo, {pengguna.nama}!", "sukses")
-        return _arahkan_setelah_masuk(pengguna, tujuan)
+        masukkan_sesi(pemilik, ingat)
+        flash(f"Halo, {pemilik.nama}!", "sukses")
+        return _arahkan_setelah_masuk(pemilik, tujuan)
 
-    # 3) Benar-benar baru -> minta pilih username dulu
+    # C) Email sudah dipakai akun lain -> TIDAK ditautkan otomatis.
+    #    (Email saat daftar tidak diverifikasi, jadi penautan otomatis bisa
+    #    dipakai orang lain untuk mengambil alih akun.)
+    if query_pengguna.ambil_pengguna_by_email(kon, profil_google["email"]):
+        flash("Email ini sudah terdaftar. Masuk dengan username & password, lalu "
+              "hubungkan Google dari halaman Akun.", "info")
+        return redirect(url_for("auth.masuk"))
+
+    # D) Benar-benar baru -> minta pilih username dulu
     session["google_baru"] = profil_google
     return redirect(url_for("auth.daftar_google"))
 
@@ -220,3 +234,48 @@ def daftar_google():
 
     return render_template("auth/daftar_google.html", email=profil_google["email"],
                            nama=nama, username=username)
+
+
+# ===============================================================
+# Lupa password
+# ===============================================================
+
+@bp.route("/lupa-password", methods=["GET", "POST"])
+def lupa_password():
+    if request.method == "POST":
+        hasil = query_pengguna.buat_reset_password(ambil_db(), request.form.get("identitas", ""))
+        if hasil:
+            pengguna, token = hasil
+            link = url_for("auth.reset_password", token=token, _external=True)
+            try:
+                kirim_email.kirim(
+                    pengguna.email, f"Reset password {config.NAMA_APLIKASI}",
+                    f"Halo {pengguna.nama},\n\nKlik link ini untuk membuat password baru "
+                    f"(berlaku {config.MENIT_BERLAKU_RESET} menit):\n{link}\n\n"
+                    "Abaikan email ini jika kamu tidak memintanya.")
+            except ValueError as e:
+                flash(str(e), "error")
+                return redirect(url_for("auth.lupa_password"))
+        # Pesan SAMA walaupun akun tidak ditemukan, supaya orang lain tidak
+        # bisa menebak username/email mana yang terdaftar.
+        flash("Jika akun ditemukan, link reset password sudah dikirim ke emailnya.", "info")
+        return redirect(url_for("auth.masuk"))
+    return render_template("auth/lupa_password.html", smtp_aktif=kirim_email.smtp_aktif())
+
+
+@bp.route("/reset-password/<token>", methods=["GET", "POST"])
+def reset_password(token):
+    kon = ambil_db()
+    if query_pengguna.cek_token_reset(kon, token) is None:
+        flash("Link reset tidak berlaku atau sudah kedaluwarsa. Minta link baru.", "error")
+        return redirect(url_for("auth.lupa_password"))
+    if request.method == "POST":
+        try:
+            query_pengguna.reset_password(kon, token, request.form.get("password", ""),
+                                          request.form.get("konfirmasi", ""))
+        except ValueError as e:
+            flash(str(e), "error")
+        else:
+            flash("Password berhasil diganti. Silakan masuk.", "sukses")
+            return redirect(url_for("auth.masuk"))
+    return render_template("auth/reset_password.html", token=token)

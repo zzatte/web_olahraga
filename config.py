@@ -72,6 +72,23 @@ LOKASI_DATABASE = os.path.join(FOLDER_PROYEK, "data", "sportlink.db")
 FOLDER_UPLOAD = os.path.join(FOLDER_PROYEK, "uploads", "bukti_prestasi")
 
 # ---------------------------------------------------------------
+# Zona waktu: WIB = UTC+7 (WITA = 8, WIT = 9)
+# ---------------------------------------------------------------
+SELISIH_JAM_UTC = 7
+
+# ---------------------------------------------------------------
+# Email untuk "Lupa password" (opsional, isi di .env).
+# Jika SMTP_HOST kosong, link reset password DICETAK DI TERMINAL
+# (cukup untuk mencoba di laptop), tidak pernah ditampilkan di web.
+# ---------------------------------------------------------------
+SMTP_HOST = os.environ.get("SMTP_HOST", "")
+SMTP_PORT = int(os.environ.get("SMTP_PORT", "587"))
+SMTP_USER = os.environ.get("SMTP_USER", "")
+SMTP_PASSWORD = os.environ.get("SMTP_PASSWORD", "")
+EMAIL_PENGIRIM = os.environ.get("EMAIL_PENGIRIM", SMTP_USER)
+MENIT_BERLAKU_RESET = 60          # link reset password berlaku 60 menit
+
+# ---------------------------------------------------------------
 # Aturan upload bukti prestasi
 # ---------------------------------------------------------------
 EKSTENSI_BUKTI = {".jpg", ".jpeg", ".png", ".pdf"}   # set: tidak ada duplikat

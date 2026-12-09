@@ -7,3 +7,11 @@
 .pesan-sukses { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
 .pesan-error  { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
 .pesan-info   { background: #eff6ff; border-color: #93c5fd; color: #1e40af; }
+
+/*
+  SEMENTARA — tema gelap baru dipasang di base.html (latar #050508, teks terang),
+  tapi banyak halaman masih memakai kartu putih (class "bg-white").
+  Tanpa aturan ini, teks di kartu putih ikut berwarna terang sehingga tidak terbaca.
+  Anggota B: hapus aturan ini setelah semua halaman memakai tema gelap (bg-kartu).
+*/
+.bg-white { color: #0f172a; }

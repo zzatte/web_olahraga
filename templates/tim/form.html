@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% from "_komponen.html" import pilihan with context %}
+
+{#
+  Dipakai untuk BUAT tim (tim = None) dan UBAH tim (tim = objek Tim).
+  Variabel dari route tim.buat / tim.edit:
+  - isi_form        : dict {"nama","olahraga","kota","level","deskripsi","maks_anggota"}
+  - tim             : None (buat) atau objek Tim (ubah)
+  - daftar_olahraga : list olahraga yang boleh dipilih (saat ubah: hanya olahraga tim)
+  - data_olahraga   : dict {"Futsal": {"posisi": [...], "level": [...]}, ...}
+  - saran_kota      : list nama kota
+
+  Nama input: nama, olahraga, kota, level, deskripsi, maks_anggota
+#}
+
+{% block judul %}{{ "Ubah tim" if tim else "Buat tim" }} — {{ nama_aplikasi }}{% endblock %}
+
+{% block isi %}
+<div class="max-w-lg mx-auto bg-white border rounded p-6">
+  <h1 class="text-xl font-bold mb-1">{{ "Ubah data " ~ tim.nama if tim else "Buat tim baru" }}</h1>
+  <p class="text-sm text-slate-500 mb-4">
+    {% if tim %}Olahraga tim tidak bisa diganti.{% else %}Pilih salah satu olahraga di profilmu. Kamu otomatis menjadi kapten.{% endif %}
+  </p>
+
+  <form method="post" class="space-y-3">
+    {{ csrf_input() }}
+    <label class="block">
+      <span class="text-sm">Nama tim</span>
+      <input name="nama" value="{{ isi_form.nama }}" required maxlength="50" class="mt-1 w-full border rounded px-3 py-2">
+    </label>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      {% if tim %}
+        <label class="block">
+          <span class="text-xs text-slate-500">Olahraga / game</span>
+          <input value="{{ tim.olahraga }}" disabled class="mt-1 w-full border rounded px-2 py-1.5 bg-slate-50">
+          <input type="hidden" id="pilih-olahraga" value="{{ tim.olahraga }}">
+        </label>
+      {% else %}
+        {{ pilihan("olahraga", "Olahraga / game", daftar_olahraga, isi_form.olahraga, teks_kosong="— pilih —", wajib=true, id="pilih-olahraga") }}
+      {% endif %}
+      {{ pilihan("level", "Level / rank tim", data_olahraga[isi_form.olahraga].level if isi_form.olahraga in data_olahraga else [],
+                 isi_form.level, teks_kosong="— pilih —", wajib=true, id="pilih-level") }}
+      <label class="block">
+        <span class="text-xs text-slate-500">Kota</span>
+        <input name="kota" value="{{ isi_form.kota }}" list="saran-kota" required maxlength="40" class="mt-1 w-full border rounded px-2 py-1.5">
+        <datalist id="saran-kota">{% for k in saran_kota %}<option value="{{ k }}">{% endfor %}</datalist>
+      </label>
+      <label class="block">
+        <span class="text-xs text-slate-500">Maks. anggota</span>
+        <input name="maks_anggota" type="number" min="1" max="50" value="{{ isi_form.maks_anggota }}" required class="mt-1 w-full border rounded px-2 py-1.5">
+      </label>
+    </div>
+    <label class="block">
+      <span class="text-sm">Deskripsi</span>
+      <textarea name="deskripsi" rows="3" maxlength="500" placeholder="Visi tim, jadwal kasar, target kompetisi..."
+                class="mt-1 w-full border rounded px-3 py-2">{{ isi_form.deskripsi }}</textarea>
+    </label>
+    <div class="flex gap-3">
+      <button type="submit" class="bg-slate-800 text-white rounded px-4 py-2">{{ "Simpan" if tim else "Buat tim" }}</button>
+      {% if tim %}<a href="{{ url_for('tim.detail', tim_id=tim.id) }}" class="px-4 py-2 text-slate-500">Batal</a>{% endif %}
+    </div>
+  </form>
+</div>
+
+<script>
+  // Pilihan level/rank mengikuti olahraga (e-sport memakai rank game)
+  const DATA = {{ data_olahraga | tojson }};
+  const pilihOlahraga = document.getElementById("pilih-olahraga");
+  if (pilihOlahraga.tagName === "SELECT") {
+    pilihOlahraga.addEventListener("change", function () {
+      const el = document.getElementById("pilih-level");
+      el.innerHTML = '<option value="">— pilih —</option>';
+      for (const level of (DATA[this.value] || {level: []}).level) el.add(new Option(level, level));
+    });
+  }
+</script>
+{% endblock %}

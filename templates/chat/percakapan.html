@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{#
+  Variabel dari route chat.percakapan:
+  - orang        : objek pengguna lawan bicara
+  - masih_teman  : bool; jika False, riwayat tetap terlihat tapi tidak bisa mengirim
+  - daftar_pesan : list dict {"id", "isi", "milik_saya", "waktu"}
+  Pesan baru diambil otomatis setiap 5 detik dari /chat/<username>/baru (JSON).
+  Nama input: isi
+#}
+
+{% block judul %}Chat dengan {{ orang.nama }} — {{ nama_aplikasi }}{% endblock %}
+
+{% block isi %}
+<div class="max-w-2xl mx-auto bg-white border rounded flex flex-col" style="height: 70vh">
+  <div class="p-4 border-b flex justify-between">
+    <a href="{{ url_for('profil.publik', username=orang.username) }}" class="font-semibold underline">{{ orang.nama }}</a>
+    <a href="{{ url_for('chat.daftar') }}" class="text-sm text-slate-500">← Semua chat</a>
+  </div>
+
+  <div id="daftar-pesan" class="flex-1 overflow-y-auto p-4 space-y-2">
+    {% for p in daftar_pesan %}
+      <div class="flex {{ 'justify-end' if p.milik_saya else 'justify-start' }}" data-id="{{ p.id }}">
+        <div class="max-w-[75%] rounded px-3 py-2 text-sm {{ 'bg-slate-800 text-white' if p.milik_saya else 'bg-slate-100' }}">
+          <div class="whitespace-pre-line">{{ p.isi }}</div>
+          <div class="text-[10px] opacity-70 text-right">{{ p.waktu }}</div>
+        </div>
+      </div>
+    {% else %}
+      <p id="kosong" class="text-sm text-slate-500 text-center">Belum ada pesan. Sapa {{ orang.nama }}!</p>
+    {% endfor %}
+  </div>
+
+  {% if masih_teman %}
+    <form method="post" class="p-3 border-t flex gap-2">
+      {{ csrf_input() }}
+      <input name="isi" required maxlength="1000" autocomplete="off" autofocus placeholder="Tulis pesan..." class="flex-1 border rounded px-3 py-2">
+      <button class="bg-slate-800 text-white rounded px-4">Kirim</button>
+    </form>
+  {% else %}
+    <p class="p-3 border-t text-sm text-slate-500">Kalian sudah tidak berteman, jadi tidak bisa mengirim pesan lagi.</p>
+  {% endif %}
+</div>
+
+<script>
+  // Gulir ke pesan terbaru, lalu ambil pesan baru setiap 5 detik
+  const kotak = document.getElementById("daftar-pesan");
+  kotak.scrollTop = kotak.scrollHeight;
+  let terakhir = {{ daftar_pesan[-1].id if daftar_pesan else 0 }};
+
+  function tampilkan(p) {
+    const baris = document.createElement("div");
+    baris.className = "flex " + (p.milik_saya ? "justify-end" : "justify-start");
+    const gelembung = document.createElement("div");
+    gelembung.className = "max-w-[75%] rounded px-3 py-2 text-sm " + (p.milik_saya ? "bg-slate-800 text-white" : "bg-slate-100");
+    const isi = document.createElement("div");
+    isi.className = "whitespace-pre-line";
+    isi.textContent = p.isi;            // textContent: aman dari kode HTML berbahaya
+    const jam = document.createElement("div");
+    jam.className = "text-[10px] opacity-70 text-right";
+    jam.textContent = p.waktu;
+    gelembung.append(isi, jam);
+    baris.append(gelembung);
+    kotak.append(baris);
+  }
+
+  setInterval(async function () {
+    const respons = await fetch("{{ url_for('chat.pesan_baru', username=orang.username) }}?setelah=" + terakhir);
+    if (!respons.ok) return;
+    const baru = await respons.json();
+    if (baru.length) {
+      document.getElementById("kosong")?.remove();
+      baru.forEach(tampilkan);
+      terakhir = baru[baru.length - 1].id;
+      kotak.scrollTop = kotak.scrollHeight;
+    }
+  }, 5000);
+</script>
+{% endblock %}

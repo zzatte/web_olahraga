@@ -54,9 +54,12 @@
             </div>
             <p class="text-xs text-slate-500">@{{ atlet.username }}</p>
             <div class="flex flex-wrap gap-1.5 mt-2 text-xs">
-              <span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md font-medium">{{ atlet.olahraga }}</span>
-              <span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md">{{ atlet.posisi }}</span>
-              <span class="bg-amber-50 text-amber-800 px-2 py-0.5 rounded-md">{{ atlet.level }}</span>
+              {% for p in atlet.daftar_profil %}
+                <span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md">
+                  <span class="font-medium">{{ p.olahraga }}</span> · {{ p.posisi }} ·
+                  <span class="text-amber-800">{{ p.level }}</span>
+                </span>
+              {% endfor %}
               <span class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md">{{ atlet.kota }}</span>
             </div>
           </div>

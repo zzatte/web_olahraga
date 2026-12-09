@@ -1,8 +1,10 @@
 {% extends "base.html" %}
-{% from "_komponen.html" import pilihan %}
+{% from "_komponen.html" import pilihan with context %}
 
 {#
-  Variabel dari route lomba.tambah:
+  Dipakai untuk TAMBAH lomba (lomba = None) dan UBAH lomba (lomba = objek Turnamen).
+  Variabel dari route lomba.tambah / lomba.edit:
+  - lomba           : None atau objek Turnamen yang diubah
   - isi_form        : dict berisi nilai form sebelumnya (lihat nama input di bawah)
   - daftar_olahraga : list
   - langsung_tayang : bool, True jika user penyelenggara/admin (tidak perlu persetujuan)
@@ -12,13 +14,16 @@
   link_daftar, deskripsi
 #}
 
-{% block judul %}Tambah lomba — {{ nama_aplikasi }}{% endblock %}
+{% block judul %}{{ "Ubah lomba" if lomba else "Tambah lomba" }} — {{ nama_aplikasi }}{% endblock %}
 
 {% block isi %}
 <div class="max-w-2xl mx-auto bg-white border rounded p-6">
-  <h1 class="text-xl font-bold mb-1">Tambah info lomba</h1>
+  <h1 class="text-xl font-bold mb-1">{{ "Ubah info lomba" if lomba else "Tambah info lomba" }}</h1>
   {% if not langsung_tayang %}
-    <p class="text-sm text-slate-500 mb-4">Lomba yang kamu kirim akan dicek admin dulu sebelum tampil untuk umum.</p>
+    <p class="text-sm text-slate-500 mb-4">
+      {% if lomba %}Setelah diubah, lomba akan dicek ulang oleh admin sebelum tampil lagi.
+      {% else %}Lomba yang kamu kirim akan dicek admin dulu sebelum tampil untuk umum.{% endif %}
+    </p>
   {% endif %}
 
   <form method="post" class="space-y-4 mt-4">
@@ -74,9 +79,12 @@
       <textarea name="deskripsi" rows="4" maxlength="2000" class="mt-1 w-full border rounded px-2 py-1.5">{{ isi_form.deskripsi }}</textarea>
     </label>
 
-    <button type="submit" class="bg-slate-800 text-white rounded px-4 py-2">
-      {{ "Terbitkan lomba" if langsung_tayang else "Kirim untuk dicek admin" }}
-    </button>
+    <div class="flex gap-3">
+      <button type="submit" class="bg-slate-800 text-white rounded px-4 py-2">
+        {% if lomba %}Simpan perubahan{% else %}{{ "Terbitkan lomba" if langsung_tayang else "Kirim untuk dicek admin" }}{% endif %}
+      </button>
+      {% if lomba %}<a href="{{ url_for('lomba.detail', lomba_id=lomba.id) }}" class="px-4 py-2 text-slate-500">Batal</a>{% endif %}
+    </div>
   </form>
 </div>
 

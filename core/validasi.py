@@ -59,12 +59,38 @@ def validasi_posisi(olahraga, posisi):
     return posisi
 
 
-def validasi_level(level):
-    return harus_salah_satu(level, konstanta.LEVEL, "Level")
+def validasi_level(level, olahraga=None):
+    """Level harus sesuai olahraganya: e-sport memakai rank game.
+
+    Contoh salah: olahraga "Mobile Legends" tapi level "Mahir".
+    """
+    pilihan = konstanta.daftar_level(olahraga)
+    if level not in pilihan:
+        nama = f"Rank {olahraga}" if konstanta.apakah_esport(olahraga) else "Level"
+        raise ValueError(f"{nama} '{level}' tidak valid. Pilihan: {', '.join(pilihan)}")
+    return level
+
+
+def normalisasi_kota(kota):
+    """Kota boleh diketik bebas, lalu dirapikan supaya filter tetap akurat.
+
+    "  jakarta   SELATAN " -> "Jakarta Selatan"
+    - split() tanpa argumen memecah di spasi dan membuang spasi berlebih
+    - title() membuat huruf pertama setiap kata menjadi kapital
+    """
+    kota = " ".join(str(kota or "").split()).title()
+    if not (2 <= len(kota) <= 40):
+        raise ValueError("Kota harus 2-40 karakter.")
+    # Hanya huruf, spasi, titik, dan tanda hubung (contoh: "Pangkal Pinang")
+    for karakter in kota:
+        if not (karakter.isalpha() or karakter in " .-"):
+            raise ValueError("Kota hanya boleh berisi huruf, spasi, titik, atau tanda hubung.")
+    return kota
 
 
 def validasi_kota(kota):
-    return harus_salah_satu(kota, konstanta.KOTA, "Kota")
+    """Nama lama, dipertahankan supaya kode lain tetap jalan."""
+    return normalisasi_kota(kota)
 
 
 def validasi_link(link, nama_field="Link"):

@@ -32,7 +32,8 @@
     Variabel yang tersedia di semua halaman:
 - nama_aplikasi, tagline
 - user_aktif : objek Pengguna/Atlet yang sedang login, atau None
-- jumlah_permintaan_teman : int, permintaan pertemanan yang belum dijawab
+- jumlah_notifikasi : int, undangan tim + lamaran masuk + permintaan teman
+- jumlah_chat       : int, pesan chat yang belum dibaca
   #}
   <header class="bg-kartu border-b border-white/10 sticky top-0 z-30">
     <nav class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
@@ -49,12 +50,7 @@
           <a href="{{ url_for('lomba.daftar') }}" class="hover:text-utama transition">Lomba</a>
           {% if user_aktif %}
             <a href="{{ url_for('lowongan.rekomendasi_untukku') }}" class="hover:text-utama transition">Untukku</a>
-            <a href="{{ url_for('teman.daftar') }}" class="hover:text-utama transition inline-flex items-center gap-1">
-              Teman
-              {% if jumlah_permintaan_teman %}
-                <span class="badge-angka bg-red-600 text-white text-xs py-0.5 leading-none rounded-full px-1.5">{{ jumlah_permintaan_teman }}</span>
-              {% endif %}
-            </a>
+            <a href="{{ url_for('teman.daftar') }}" class="hover:text-utama transition">Teman</a>
             {% if user_aktif.is_admin() %}
               <a href="{{ url_for('admin.dashboard') }}" class="text-amber-400 font-semibold hover:text-amber-300 transition">Admin</a>
             {% endif %}
@@ -67,10 +63,19 @@
           {% if not user_aktif.punya_profil() %}
             <a href="{{ url_for('profil.edit') }}" class="text-xs font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30 rounded-full px-2.5 py-1 hover:bg-amber-500/25">Lengkapi profil</a>
           {% endif %}
+          <a href="{{ url_for('chat.daftar') }}" class="font-medium text-slate-300 hover:text-utama inline-flex items-center gap-1">
+            Chat
+            {% if jumlah_chat %}<span class="badge-angka bg-red-600 text-white text-xs py-0.5 leading-none rounded-full px-1.5">{{ jumlah_chat }}</span>{% endif %}
+          </a>
+          <a href="{{ url_for('notifikasi.daftar') }}" class="font-medium text-slate-300 hover:text-utama inline-flex items-center gap-1">
+            Notifikasi
+            {% if jumlah_notifikasi %}<span class="badge-angka bg-red-600 text-white text-xs py-0.5 leading-none rounded-full px-1.5">{{ jumlah_notifikasi }}</span>{% endif %}
+          </a>
           <a href="{{ url_for('profil.milik_saya') }}" class="inline-flex items-center gap-2 font-medium text-slate-200 hover:text-utama">
             <span class="w-7 h-7 rounded-full bg-ungu/20 text-ungu text-xs font-bold flex items-center justify-center">{{ user_aktif.nama | inisial }}</span>
             <span>@{{ user_aktif.username }}</span>
           </a>
+          <a href="{{ url_for('akun.pengaturan') }}" class="text-slate-400 hover:text-utama text-xs font-medium">Akun</a>
           <form method="post" action="{{ url_for('auth.keluar') }}">
             {{ csrf_input() }}
             <button type="submit" class="text-slate-400 hover:text-rose-400 text-xs font-medium ml-1">Keluar</button>
@@ -95,12 +100,16 @@
         <a href="{{ url_for('lomba.daftar') }}" class="py-1 hover:text-utama">Lomba</a>
         {% if user_aktif %}
           <a href="{{ url_for('lowongan.rekomendasi_untukku') }}" class="py-1 hover:text-utama">Untukku</a>
-          <a href="{{ url_for('teman.daftar') }}" class="py-1 hover:text-utama flex items-center justify-between">
-            <span>Teman</span>
-            {% if jumlah_permintaan_teman %}
-              <span class="badge-angka bg-red-600 text-white text-xs rounded-full px-2 py-0.5">{{ jumlah_permintaan_teman }}</span>
-            {% endif %}
+          <a href="{{ url_for('teman.daftar') }}" class="py-1 hover:text-utama">Teman</a>
+          <a href="{{ url_for('chat.daftar') }}" class="py-1 hover:text-utama flex items-center justify-between">
+            <span>Chat</span>
+            {% if jumlah_chat %}<span class="badge-angka bg-red-600 text-white text-xs rounded-full px-2 py-0.5">{{ jumlah_chat }}</span>{% endif %}
           </a>
+          <a href="{{ url_for('notifikasi.daftar') }}" class="py-1 hover:text-utama flex items-center justify-between">
+            <span>Notifikasi</span>
+            {% if jumlah_notifikasi %}<span class="badge-angka bg-red-600 text-white text-xs rounded-full px-2 py-0.5">{{ jumlah_notifikasi }}</span>{% endif %}
+          </a>
+          <a href="{{ url_for('akun.pengaturan') }}" class="py-1 hover:text-utama">Pengaturan akun</a>
           {% if user_aktif.is_admin() %}
             <a href="{{ url_for('admin.dashboard') }}" class="py-1 text-amber-400 font-semibold">Admin</a>
           {% endif %}

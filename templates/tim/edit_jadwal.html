@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "_komponen.html" import pilihan with context %}
+
+{# Variabel: tim (objek Tim), jadwal (objek JadwalLatihan), daftar_hari (list).
+   Nama input: hari, jam_mulai, jam_selesai, lokasi #}
+
+{% block judul %}Ubah jadwal — {{ tim.nama }}{% endblock %}
+
+{% block isi %}
+<div class="max-w-md mx-auto bg-white border rounded p-6">
+  <h1 class="text-xl font-bold mb-4">Ubah jadwal latihan</h1>
+  <form method="post" class="grid grid-cols-2 gap-3">
+    {{ csrf_input() }}
+    {{ pilihan("hari", "Hari", daftar_hari, jadwal.hari, teks_kosong="—", wajib=true) }}
+    <label class="block"><span class="text-xs text-slate-500">Lokasi</span>
+      <input name="lokasi" value="{{ jadwal.lokasi }}" required class="mt-1 w-full border rounded px-2 py-1.5"></label>
+    <label class="block"><span class="text-xs text-slate-500">Mulai</span>
+      <input name="jam_mulai" type="time" value="{{ jadwal.jam_mulai }}" required class="mt-1 w-full border rounded px-2 py-1.5"></label>
+    <label class="block"><span class="text-xs text-slate-500">Selesai</span>
+      <input name="jam_selesai" type="time" value="{{ jadwal.jam_selesai }}" required class="mt-1 w-full border rounded px-2 py-1.5"></label>
+    <div class="col-span-2 flex gap-3">
+      <button class="bg-slate-800 text-white rounded px-4 py-2">Simpan</button>
+      <a href="{{ url_for('tim.detail', tim_id=tim.id) }}" class="px-4 py-2 text-slate-500">Batal</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

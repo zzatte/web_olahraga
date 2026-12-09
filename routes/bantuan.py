@@ -15,7 +15,7 @@ from functools import wraps
 from flask import abort, current_app, flash, g, redirect, request, session, url_for
 from markupsafe import Markup
 
-from core import konstanta
+from core import konstanta, validasi
 from database import koneksi, query_pengguna
 
 
@@ -139,8 +139,6 @@ def baca_filter(*nama_filter):
     pilihan_valid = {
         "olahraga": list(konstanta.OLAHRAGA),
         "kategori": konstanta.KATEGORI,
-        "kota": konstanta.KOTA,
-        "level": konstanta.LEVEL,
     }
     hasil = {}
     for nama in nama_filter:
@@ -149,10 +147,27 @@ def baca_filter(*nama_filter):
             nilai = ""
         hasil[nama] = nilai
 
-    # Posisi hanya valid jika sesuai olahraga yang dipilih
-    if "posisi" in hasil and hasil["posisi"] not in konstanta.daftar_posisi(hasil.get("olahraga")):
+    # Kota diketik bebas -> dirapikan; jika tidak valid, diabaikan
+    if hasil.get("kota"):
+        try:
+            hasil["kota"] = validasi.normalisasi_kota(hasil["kota"])
+        except ValueError:
+            hasil["kota"] = ""
+
+    # Posisi & level hanya berlaku jika sesuai olahraga yang dipilih
+    olahraga = hasil.get("olahraga") or None
+    if "posisi" in hasil and hasil["posisi"] not in konstanta.daftar_posisi(olahraga):
         hasil["posisi"] = ""
+    if "level" in hasil and (olahraga is None or hasil["level"] not in konstanta.daftar_level(olahraga)):
+        hasil["level"] = ""
     return hasil
+
+
+def kembali_ke(default_url):
+    """Redirect ke halaman asal (input tersembunyi "kembali" di form),
+    atau ke default_url jika tidak ada / tidak aman."""
+    tujuan = request.form.get("kembali", "")
+    return redirect(tujuan if alamat_aman(tujuan) else default_url)
 
 
 # ===============================================================

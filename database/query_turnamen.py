@@ -31,23 +31,9 @@ def _baris_ke_turnamen(b):
     )
 
 
-def tambah_turnamen(kon, data, penyelenggara_id, hari_ini=None):
-    """Fitur "Tambah Lomba". Semua pengguna yang login boleh mengirim.
-
-    `data` = dictionary dari form, contoh:
-        {"nama": "Futsal Cup", "olahraga": "Futsal",
-         "buka_daftar": "2026-12-01", "tutup_daftar": "2026-12-15",
-         "tanggal_mulai": "2026-12-20", "tanggal_selesai": "2026-12-21",
-         "online": False, "lokasi": "GOR Depok",
-         "biaya": "150000", "total_hadiah": "5000000",
-         "link_daftar": "https://...", "deskripsi": "..."}
-
-    Mengembalikan tuple (id_lomba, status_persetujuan).
-    """
-    pengguna = query_pengguna.ambil_pengguna(kon, penyelenggara_id)
-    if pengguna is None:
-        raise ValueError("Login dulu untuk menambah lomba.")
-
+def _olah_form(data, pengguna, hari_ini=None):
+    """Mengubah dictionary form menjadi objek Turnamen yang sudah divalidasi.
+    Dipakai oleh tambah_turnamen() dan ubah_turnamen()."""
     # 1) Konversi teks form -> tipe data yang benar
     buka = logika_turnamen.parse_tanggal(data.get("buka_daftar"), "Tanggal buka pendaftaran")
     tutup = logika_turnamen.parse_tanggal(data.get("tutup_daftar"), "Tanggal tutup pendaftaran")
@@ -64,15 +50,32 @@ def tambah_turnamen(kon, data, penyelenggara_id, hari_ini=None):
     if errors:
         raise ValueError(" ".join(errors))
 
-    # 3) Tentukan status awal berdasarkan role pengirim
+    # 3) Status: penyelenggara/admin langsung tayang, atlet menunggu admin
     status = "disetujui" if pengguna.lomba_langsung_disetujui() else "menunggu"
 
-    # 4) Buat objek (validasi nama & olahraga), lalu simpan
-    t = Turnamen(None, data.get("nama"), data.get("olahraga"), penyelenggara_id,
-                 buka, tutup, mulai, selesai, online, data.get("lokasi", ""),
-                 biaya, hadiah, link, data.get("deskripsi", ""),
-                 status)
+    # 4) Buat objek (validasi nama & olahraga)
+    return Turnamen(None, data.get("nama"), data.get("olahraga"), pengguna.id,
+                    buka, tutup, mulai, selesai, online, data.get("lokasi", ""),
+                    biaya, hadiah, link, data.get("deskripsi", ""), status)
 
+
+def tambah_turnamen(kon, data, penyelenggara_id, hari_ini=None):
+    """Fitur "Tambah Lomba". Semua pengguna yang login boleh mengirim.
+
+    `data` = dictionary dari form, contoh:
+        {"nama": "Futsal Cup", "olahraga": "Futsal",
+         "buka_daftar": "2026-12-01", "tutup_daftar": "2026-12-15",
+         "tanggal_mulai": "2026-12-20", "tanggal_selesai": "2026-12-21",
+         "online": False, "lokasi": "GOR Depok",
+         "biaya": "150000", "total_hadiah": "5000000",
+         "link_daftar": "https://...", "deskripsi": "..."}
+
+    Mengembalikan tuple (id_lomba, status_persetujuan).
+    """
+    pengguna = query_pengguna.ambil_pengguna(kon, penyelenggara_id)
+    if pengguna is None:
+        raise ValueError("Login dulu untuk menambah lomba.")
+    t = _olah_form(data, pengguna, hari_ini)
     cur = kon.execute(
         """INSERT INTO turnamen (nama, olahraga, penyelenggara_id, buka_daftar,
                tutup_daftar, tanggal_mulai, tanggal_selesai, online, lokasi,
@@ -84,7 +87,48 @@ def tambah_turnamen(kon, data, penyelenggara_id, hari_ini=None):
          t.biaya, t.total_hadiah, t.link_daftar, t.deskripsi, t.status_persetujuan),
     )
     kon.commit()
-    return cur.lastrowid, status
+    return cur.lastrowid, t.status_persetujuan
+
+
+def boleh_kelola(pengguna, lomba):
+    """Pengirim lomba dan admin boleh mengubah/menghapus lomba."""
+    return pengguna is not None and (pengguna.id == lomba.penyelenggara_id or pengguna.is_admin())
+
+
+def ubah_turnamen(kon, lomba_id, data, pengubah_id, hari_ini=None):
+    """Mengubah lomba. Lomba kiriman atlet biasa kembali "menunggu" setelah
+    diubah, supaya admin bisa mengecek ulang. Mengembalikan status baru."""
+    lomba = ambil_turnamen(kon, lomba_id)
+    pengubah = query_pengguna.ambil_pengguna(kon, pengubah_id)
+    if lomba is None:
+        raise ValueError("Lomba tidak ditemukan.")
+    if not boleh_kelola(pengubah, lomba):
+        raise ValueError("Kamu tidak bisa mengubah lomba ini.")
+    pengirim = query_pengguna.ambil_pengguna(kon, lomba.penyelenggara_id)
+    t = _olah_form(data, pengirim, hari_ini)
+    if pengubah.is_admin() and lomba.status_persetujuan == "disetujui":
+        t.status_persetujuan = "disetujui"           # admin mengedit lomba yang sudah tayang
+    kon.execute(
+        """UPDATE turnamen SET nama=?, olahraga=?, buka_daftar=?, tutup_daftar=?,
+               tanggal_mulai=?, tanggal_selesai=?, online=?, lokasi=?, biaya=?,
+               total_hadiah=?, link_daftar=?, deskripsi=?, status_persetujuan=?,
+               catatan_admin='' WHERE id=?""",
+        (t.nama, t.olahraga, t.buka_daftar.isoformat(), t.tutup_daftar.isoformat(),
+         t.tanggal_mulai.isoformat(), t.tanggal_selesai.isoformat(), int(t.online), t.lokasi,
+         t.biaya, t.total_hadiah, t.link_daftar, t.deskripsi, t.status_persetujuan, lomba_id))
+    kon.commit()
+    return t.status_persetujuan
+
+
+def hapus_turnamen(kon, lomba_id, pengubah_id):
+    lomba = ambil_turnamen(kon, lomba_id)
+    if lomba is None:
+        raise ValueError("Lomba tidak ditemukan.")
+    if not boleh_kelola(query_pengguna.ambil_pengguna(kon, pengubah_id), lomba):
+        raise ValueError("Kamu tidak bisa menghapus lomba ini.")
+    kon.execute("DELETE FROM turnamen WHERE id = ?", (lomba_id,))
+    kon.commit()
+    return lomba
 
 
 def ambil_turnamen(kon, turnamen_id):

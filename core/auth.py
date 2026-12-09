@@ -108,6 +108,29 @@ def validasi_email(email):
     return errors
 
 
+# ===============================================================
+# Token "Lupa password"
+# Token asli dikirim ke email user; yang disimpan di database hanya
+# HASH-nya. Jika database bocor, token tidak bisa dipakai orang lain.
+# ===============================================================
+
+def hash_token(token):
+    """SHA-256 dari token (cukup untuk token acak yang panjang)."""
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+
+def buat_token_reset():
+    """Mengembalikan tuple (token_asli, hash_token)."""
+    token = secrets.token_urlsafe(32)          # 43 karakter acak, aman untuk URL
+    return token, hash_token(token)
+
+
+def token_masih_berlaku(kedaluwarsa, sekarang):
+    """Token berlaku jika waktu sekarang belum melewati batasnya.
+    Keduanya string "YYYY-MM-DD HH:MM:SS", jadi bisa dibandingkan langsung."""
+    return sekarang <= kedaluwarsa
+
+
 def usulkan_username(email, sudah_dipakai):
     """Membuat saran username dari email, dipakai saat daftar lewat Google.
 
