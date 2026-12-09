@@ -4,11 +4,26 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block judul %}{{ nama_aplikasi }}{% endblock %}</title>
-  <!-- Tailwind via CDN: tidak perlu install apa pun. Desain final dikerjakan Anggota B. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui'] },
+          colors: {
+            utama: '#059669',
+            aksen: '#f59e0b',
+          }
+        }
+      }
+    }
+  </script>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col font-sans antialiased">
 
   {#
     Variabel yang tersedia di semua halaman:
@@ -16,38 +31,85 @@
     - user_aktif : objek Pengguna/Atlet yang sedang login, atau None
     - jumlah_permintaan_teman : int, permintaan pertemanan yang belum dijawab
   #}
-  <header class="bg-white border-b">
-    <nav class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-      <a href="{{ url_for('beranda') }}" class="font-bold text-lg">{{ nama_aplikasi }}</a>
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <nav class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-6">
+        <a href="{{ url_for('beranda') }}" class="font-extrabold text-lg tracking-tight text-slate-900 flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-utama inline-block"></span>
+          {{ nama_aplikasi }}
+        </a>
 
-      <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-        <a href="{{ url_for('tim.cari') }}">Cari tim</a>
-        <a href="{{ url_for('lowongan.daftar') }}">Lowongan</a>
-        <a href="{{ url_for('lomba.daftar') }}">Lomba</a>
+        <div class="hidden md:flex items-center gap-5 text-sm font-medium text-slate-600">
+          <a href="{{ url_for('tim.cari') }}" class="hover:text-utama transition">Cari tim</a>
+          <a href="{{ url_for('profil.cari') }}" class="hover:text-utama transition">Cari atlet</a>
+          <a href="{{ url_for('lowongan.daftar') }}" class="hover:text-utama transition">Lowongan</a>
+          <a href="{{ url_for('lomba.daftar') }}" class="hover:text-utama transition">Lomba</a>
+          {% if user_aktif %}
+            <a href="{{ url_for('lowongan.rekomendasi_untukku') }}" class="hover:text-utama transition">Untukku</a>
+            <a href="{{ url_for('teman.daftar') }}" class="hover:text-utama transition inline-flex items-center gap-1">
+              Teman
+              {% if jumlah_permintaan_teman %}
+                <span class="badge-angka bg-red-600 text-white text-xs py-0.5 leading-none rounded-full px-1.5">{{ jumlah_permintaan_teman }}</span>
+              {% endif %}
+            </a>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="hidden md:flex items-center gap-3 text-sm">
         {% if user_aktif %}
-          <a href="{{ url_for('lowongan.rekomendasi_untukku') }}">Untukku</a>
-          <a href="{{ url_for('teman.daftar') }}">
-            Teman{% if jumlah_permintaan_teman %} <span class="bg-red-600 text-white text-xs rounded-full px-1.5">{{ jumlah_permintaan_teman }}</span>{% endif %}
+          {% if not user_aktif.punya_profil() %}
+            <a href="{{ url_for('profil.edit') }}" class="text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200 rounded-full px-2.5 py-1 hover:bg-amber-100">Lengkapi profil</a>
+          {% endif %}
+          <a href="{{ url_for('profil.milik_saya') }}" class="inline-flex items-center gap-2 font-medium text-slate-800 hover:text-utama">
+            <span class="w-7 h-7 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold flex items-center justify-center">{{ user_aktif.nama | inisial }}</span>
+            <span>@{{ user_aktif.username }}</span>
+          </a>
+          <form method="post" action="{{ url_for('auth.keluar') }}">
+            {{ csrf_input() }}
+            <button type="submit" class="text-slate-500 hover:text-red-600 text-xs font-medium ml-1">Keluar</button>
+          </form>
+        {% else %}
+          <a href="{{ url_for('auth.masuk') }}" class="font-medium text-slate-600 hover:text-slate-900">Masuk</a>
+          <a href="{{ url_for('auth.daftar') }}" class="bg-utama hover:bg-emerald-700 text-white font-medium rounded-lg px-3.5 py-1.5 transition">Daftar</a>
+        {% endif %}
+      </div>
+
+      <button type="button" id="tombol-menu" aria-label="Buka menu"
+              class="md:hidden border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 hover:bg-slate-100">
+        ☰
+      </button>
+    </nav>
+
+    <div id="menu-mobile" class="hidden md:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-2 text-sm">
+      <div class="flex flex-col space-y-2 font-medium text-slate-700">
+        <a href="{{ url_for('tim.cari') }}" class="py-1 hover:text-utama">Cari tim</a>
+        <a href="{{ url_for('profil.cari') }}" class="py-1 hover:text-utama">Cari atlet</a>
+        <a href="{{ url_for('lowongan.daftar') }}" class="py-1 hover:text-utama">Lowongan</a>
+        <a href="{{ url_for('lomba.daftar') }}" class="py-1 hover:text-utama">Lomba</a>
+        {% if user_aktif %}
+          <a href="{{ url_for('lowongan.rekomendasi_untukku') }}" class="py-1 hover:text-utama">Untukku</a>
+          <a href="{{ url_for('teman.daftar') }}" class="py-1 hover:text-utama flex items-center justify-between">
+            <span>Teman</span>
+            {% if jumlah_permintaan_teman %}
+              <span class="badge-angka bg-red-600 text-white text-xs rounded-full px-2 py-0.5">{{ jumlah_permintaan_teman }}</span>
+            {% endif %}
           </a>
         {% endif %}
       </div>
-
-      <div class="flex items-center gap-3 text-sm">
+      <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
         {% if user_aktif %}
-          {% if not user_aktif.punya_profil() %}
-            <a href="{{ url_for('profil.edit') }}" class="text-orange-600">Lengkapi profil</a>
-          {% endif %}
-          <a href="{{ url_for('profil.milik_saya') }}">@{{ user_aktif.username }}</a>
+          <a href="{{ url_for('profil.milik_saya') }}" class="font-semibold text-slate-800">@{{ user_aktif.username }}</a>
           <form method="post" action="{{ url_for('auth.keluar') }}">
             {{ csrf_input() }}
-            <button type="submit" class="text-slate-500 underline">Keluar</button>
+            <button type="submit" class="text-red-600 text-xs font-medium">Keluar</button>
           </form>
         {% else %}
-          <a href="{{ url_for('auth.masuk') }}">Masuk</a>
-          <a href="{{ url_for('auth.daftar') }}" class="border rounded px-3 py-1">Daftar</a>
+          <a href="{{ url_for('auth.masuk') }}" class="text-slate-700 font-medium">Masuk</a>
+          <a href="{{ url_for('auth.daftar') }}" class="bg-utama text-white rounded-lg px-3 py-1.5 font-medium">Daftar</a>
         {% endif %}
       </div>
-    </nav>
+    </div>
   </header>
 
   <!-- Pesan flash: flash("teks", "sukses" | "error" | "info") -->
@@ -55,7 +117,7 @@
     {% if pesan_list %}
       <div class="max-w-5xl mx-auto px-4 mt-4 space-y-2 w-full">
         {% for kategori, pesan in pesan_list %}
-          <div class="pesan pesan-{{ kategori }} rounded border px-3 py-2 text-sm">{{ pesan }}</div>
+          <div class="pesan pesan-{{ kategori }} rounded-lg border px-3.5 py-2.5 text-sm shadow-sm">{{ pesan }}</div>
         {% endfor %}
       </div>
     {% endif %}
@@ -65,8 +127,16 @@
     {% block isi %}{% endblock %}
   </main>
 
-  <footer class="text-center text-xs text-slate-400 py-6">
+  <footer class="border-t border-slate-200 bg-white text-center text-xs text-slate-400 py-5 mt-8">
     {{ nama_aplikasi }} — Tugas Akhir DDP 1
   </footer>
+
+  <script>
+    const btnMenu = document.getElementById("tombol-menu");
+    const menuMobile = document.getElementById("menu-mobile");
+    if (btnMenu && menuMobile) {
+      btnMenu.addEventListener("click", () => menuMobile.classList.toggle("hidden"));
+    }
+  </script>
 </body>
 </html>
