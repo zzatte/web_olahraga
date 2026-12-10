@@ -68,8 +68,13 @@ LAMA_INGAT_SAYA = timedelta(days=30)
 GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID", "")
 GOOGLE_CLIENT_SECRET = os.environ.get("GOOGLE_CLIENT_SECRET", "")
 
-LOKASI_DATABASE = os.path.join(FOLDER_PROYEK, "data", "sportlink.db")
-FOLDER_UPLOAD = os.path.join(FOLDER_PROYEK, "uploads", "bukti_prestasi")
+# Di Vercel (serverless), folder proyek bersifat read-only; hanya /tmp yang bisa ditulis.
+if os.environ.get("VERCEL"):
+    LOKASI_DATABASE = "/tmp/sportlink.db"
+    FOLDER_UPLOAD = "/tmp/uploads/bukti_prestasi"
+else:
+    LOKASI_DATABASE = os.path.join(FOLDER_PROYEK, "data", "sportlink.db")
+    FOLDER_UPLOAD = os.path.join(FOLDER_PROYEK, "uploads", "bukti_prestasi")
 
 # ---------------------------------------------------------------
 # Zona waktu: WIB = UTC+7 (WITA = 8, WIT = 9)

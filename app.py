@@ -153,10 +153,15 @@ for kode_error in PESAN_ERROR:
 
 def siapkan_database(lokasi):
     """Membuat file database & tabel jika belum ada, dan menambah kolom
-    baru ke database lama. Data contoh TIDAK dibuat di sini; jalankan
-    `python -m database.seed` jika ingin data contoh."""
+    baru ke database lama. Di Vercel, otomatis mengisi data contoh jika kosong."""
     kon = koneksi.buka_koneksi(lokasi)
     koneksi.inisialisasi(kon)
+    if os.environ.get("VERCEL"):
+        jumlah_user = kon.execute("SELECT COUNT(*) FROM users").fetchone()[0]
+        if jumlah_user == 0:
+            from database import seed
+            seed.isi_data(kon)
+            kon.commit()
     kon.close()
 
 

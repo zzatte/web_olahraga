@@ -9,6 +9,7 @@ Konsep DDP 1:
 - Dictionary `session`: data login yang disimpan di cookie
 """
 
+import os
 import secrets
 from functools import wraps
 
@@ -26,7 +27,14 @@ from database import koneksi, query_pengguna
 def ambil_db():
     """Koneksi database untuk request ini. Dibuka sekali, dipakai ulang."""
     if "db" not in g:
-        g.db = koneksi.buka_koneksi(current_app.config["DATABASE"])
+        lokasi = current_app.config["DATABASE"]
+        perlu_siapkan = bool(os.environ.get("VERCEL")) and not os.path.exists(lokasi)
+        g.db = koneksi.buka_koneksi(lokasi)
+        if perlu_siapkan:
+            koneksi.inisialisasi(g.db)
+            from database import seed
+            seed.isi_data(g.db)
+            g.db.commit()
     return g.db
 
 
