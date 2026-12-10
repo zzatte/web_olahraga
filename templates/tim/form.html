@@ -16,23 +16,25 @@
 {% block judul %}{{ "Ubah tim" if tim else "Buat tim" }} — {{ nama_aplikasi }}{% endblock %}
 
 {% block isi %}
-<div class="max-w-lg mx-auto bg-white border rounded p-6">
-  <h1 class="text-xl font-bold mb-1">{{ "Ubah data " ~ tim.nama if tim else "Buat tim baru" }}</h1>
-  <p class="text-sm text-slate-500 mb-4">
+<div class="max-w-lg mx-auto bg-kartu border border-white/10 rounded p-6">
+  <h1 class="text-xl font-bold text-white mb-1">{{ "Ubah data " ~ tim.nama if tim else "Buat tim baru" }}</h1>
+  <p class="text-sm text-slate-400 mb-4">
     {% if tim %}Olahraga tim tidak bisa diganti.{% else %}Pilih salah satu olahraga di profilmu. Kamu otomatis menjadi kapten.{% endif %}
   </p>
 
   <form method="post" class="space-y-3">
     {{ csrf_input() }}
     <label class="block">
-      <span class="text-sm">Nama tim</span>
-      <input name="nama" value="{{ isi_form.nama }}" required maxlength="50" class="mt-1 w-full border rounded px-3 py-2">
+      <span class="text-sm text-slate-300">Nama tim</span>
+      <input name="nama" value="{{ isi_form.nama }}" required maxlength="50"
+             class="mt-1 w-full bg-dasar border border-white/15 text-slate-100 placeholder-slate-500 rounded px-3 py-2 focus:outline-none focus:border-ungu">
     </label>
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
       {% if tim %}
         <label class="block">
-          <span class="text-xs text-slate-500">Olahraga / game</span>
-          <input value="{{ tim.olahraga }}" disabled class="mt-1 w-full border rounded px-2 py-1.5 bg-slate-50">
+          <span class="text-xs text-slate-400">Olahraga / game</span>
+          <input value="{{ tim.olahraga }}" disabled
+                 class="mt-1 w-full h-[42px] bg-dasar/60 border border-white/10 text-slate-400 rounded px-3 py-2 cursor-not-allowed">
           <input type="hidden" id="pilih-olahraga" value="{{ tim.olahraga }}">
         </label>
       {% else %}
@@ -41,23 +43,25 @@
       {{ pilihan("level", "Level / rank tim", data_olahraga[isi_form.olahraga].level if isi_form.olahraga in data_olahraga else [],
                  isi_form.level, teks_kosong="— pilih —", wajib=true, id="pilih-level") }}
       <label class="block">
-        <span class="text-xs text-slate-500">Kota</span>
-        <input name="kota" value="{{ isi_form.kota }}" list="saran-kota" required maxlength="40" class="mt-1 w-full border rounded px-2 py-1.5">
+        <span class="text-xs text-slate-400">Kota</span>
+        <input name="kota" value="{{ isi_form.kota }}" list="saran-kota" required maxlength="40"
+               class="mt-1 w-full h-[42px] bg-dasar border border-white/15 text-slate-100 placeholder-slate-500 [color-scheme:dark] rounded px-3 py-2 focus:outline-none focus:border-ungu">
         <datalist id="saran-kota">{% for k in saran_kota %}<option value="{{ k }}">{% endfor %}</datalist>
       </label>
       <label class="block">
-        <span class="text-xs text-slate-500">Maks. anggota</span>
-        <input name="maks_anggota" type="number" min="1" max="50" value="{{ isi_form.maks_anggota }}" required class="mt-1 w-full border rounded px-2 py-1.5">
+        <span class="text-xs text-slate-400">Maks. anggota</span>
+        <input name="maks_anggota" type="number" min="1" max="50" value="{{ isi_form.maks_anggota }}" required
+               class="mt-1 w-full h-[42px] bg-dasar border border-white/15 text-slate-100 placeholder-slate-500 [color-scheme:dark] rounded px-3 py-2 focus:outline-none focus:border-ungu">
       </label>
     </div>
     <label class="block">
-      <span class="text-sm">Deskripsi</span>
+      <span class="text-sm text-slate-300">Deskripsi</span>
       <textarea name="deskripsi" rows="3" maxlength="500" placeholder="Visi tim, jadwal kasar, target kompetisi..."
-                class="mt-1 w-full border rounded px-3 py-2">{{ isi_form.deskripsi }}</textarea>
+                class="mt-1 w-full bg-dasar border border-white/15 text-slate-100 placeholder-slate-500 rounded px-3 py-2 focus:outline-none focus:border-ungu">{{ isi_form.deskripsi }}</textarea>
     </label>
-    <div class="flex gap-3">
-      <button type="submit" class="bg-slate-800 text-white rounded px-4 py-2">{{ "Simpan" if tim else "Buat tim" }}</button>
-      {% if tim %}<a href="{{ url_for('tim.detail', tim_id=tim.id) }}" class="px-4 py-2 text-slate-500">Batal</a>{% endif %}
+    <div class="flex gap-3 pt-1">
+      <button type="submit" class="bg-ungu hover:bg-indigo-500 text-white font-medium rounded px-4 py-2 transition">{{ "Simpan" if tim else "Buat tim" }}</button>
+      {% if tim %}<a href="{{ url_for('tim.detail', tim_id=tim.id) }}" class="px-4 py-2 text-slate-400 hover:text-white transition">Batal</a>{% endif %}
     </div>
   </form>
 </div>

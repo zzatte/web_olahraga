@@ -26,7 +26,7 @@
   {{ pilihan("kategori", "Kategori", daftar_kategori, filter_aktif.kategori) }}
   <label class="block">
     <span class="text-xs text-slate-400">Kota tim</span>
-    <input name="kota" value="{{ filter_aktif.kota }}" list="saran-kota" placeholder="Semua" class="mt-1 w-full h-[42px] bg-kartu border border-white/15 text-slate-100 text-white placeholder-slate-400 [color-scheme:dark] rounded px-2 py-1.5 focus:outline-none focus:border-ungu">
+    <input name="kota" value="{{ filter_aktif.kota }}" list="saran-kota" placeholder="Semua" class="mt-1 w-full bg-dasar border border-white/15 text-slate-100 placeholder-slate-500 rounded px-2 py-1.5">
     <datalist id="saran-kota">{% for k in saran_kota %}<option value="{{ k }}">{% endfor %}</datalist>
   </label>
   {{ pilihan("posisi", "Posisi", daftar_posisi, filter_aktif.posisi,

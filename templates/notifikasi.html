@@ -16,7 +16,7 @@
 <h1 class="text-xl font-bold mb-4">Notifikasi</h1>
 <div class="space-y-4">
 
-  <section class="bg-white border rounded p-6">
+  <section class="bg-kartu border border-white/10 rounded p-6">
     <h2 class="font-semibold mb-3">Undangan tim ({{ undangan | length }})</h2>
     {% for u, tim in undangan %}
       <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-2 mb-2">
@@ -37,7 +37,7 @@
   </section>
 
   {% if lamaran_masuk %}
-  <section class="bg-white border rounded p-6">
+  <section class="bg-kartu border border-white/10 rounded p-6">
     <h2 class="font-semibold mb-3">Lamaran masuk ke timmu ({{ lamaran_masuk | length }})</h2>
     {% for lam, orang, low in lamaran_masuk %}
       <div class="border-b pb-2 mb-2">
@@ -59,7 +59,7 @@
   </section>
   {% endif %}
 
-  <section class="bg-white border rounded p-6">
+  <section class="bg-kartu border border-white/10 rounded p-6">
     <h2 class="font-semibold mb-3">Permintaan pertemanan ({{ permintaan_teman | length }})</h2>
     {% for orang in permintaan_teman %}
       <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
@@ -72,7 +72,7 @@
   </section>
 
   {% if lamaran_saya %}
-  <section class="bg-white border rounded p-6">
+  <section class="bg-kartu border border-white/10 rounded p-6">
     <h2 class="font-semibold mb-3">Status lamaranku</h2>
     {% for lam, low in lamaran_saya %}
       <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-2 mb-2 text-sm">
